@@ -42,3 +42,6 @@ next-env.d.ts
 
 # modelo sem segredos pode ir para o Git
 !.env.example
+
+# consultas salvas pelo Studio
+supabase/snippets/
