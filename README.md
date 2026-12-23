@@ -10,7 +10,8 @@ every change. Each organization's data is isolated in the database itself, not o
 
 ## Features
 
-- **Public home page** with an open demo that needs no account.
+- **Public home page** with a demo that needs no account: each visitor gets a private
+  workspace.
 - **Accounts**: sign up, sign in and sign out. Each signup creates its own organization.
 - **Clients**: create, edit, delete, search, and filter by status (lead, active, inactive).
 - **Projects**: linked to a client, with status, dates and budget.
@@ -80,28 +81,29 @@ Several layers check access, so that one mistake is not enough to expose data:
 Also:
 
 - The anonymous role has no privileges on the application tables.
+- Responses carry security headers, including a Content Security Policy that blocks framing and limits
+  forms and connections. It does not restrict script sources yet.
 - The app uses only the publishable key. No secret key is needed to run it.
 - Another organization's record returns the same 404 as one that does not exist.
 - Sign-in and sign-up errors do not reveal whether an email is registered.
 - The activity log leaves out the content of notes, descriptions, emails and phone numbers.
 
-### Open demo
+### Demo workspaces
 
-"Try the demo" signs visitors in to one shared account, on the server. The database refuses to delete
-or rename the demo organization, and to change the email or password of its accounts, even through
-direct API calls.
+"Try the demo" needs no account. It signs the visitor in anonymously, and a database function creates
+an organization with sample data that only that visitor can see. Its dates are relative to today, so
+there is always overdue and upcoming work.
 
-`private.reset_demo()` puts the demo data back to its initial state. Run it as the database owner:
-`select private.reset_demo();`. It is **not scheduled yet**, so for now visitors see each other's
-changes until someone runs it. A visitor who calls the Auth API directly can also end the sessions of
-other visitors, who then need to open the demo again.
+The database does not let visitors delete or rename their demo organization, or turn the anonymous
+user into a permanent account. An hourly `pg_cron` job deletes demos older than 24 hours. Supabase
+limits anonymous sign-ins per IP address; there is no CAPTCHA.
 
 ## Tests
 
 | What | How many | Command |
 | --- | --- | --- |
-| Database (pgTAP): RLS, isolation between organizations, activity log, open demo | 108 | `supabase test db` |
-| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout, open demo | 16 | `npm run test:e2e` |
+| Database (pgTAP): RLS, isolation between organizations, activity log, demo workspaces | 119 | `supabase test db` |
+| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout, demo workspaces, security headers | 16 | `npm run test:e2e` |
 
 CI runs both on every push to `main`, plus type checking, lint and the production build. There, the
 browser tests run against the production server and a full local Supabase.
@@ -131,14 +133,18 @@ supabase status
 npm run dev
 ```
 
-In `.env.local`, use the API URL and the **publishable** key. `DEMO_EMAIL` and `DEMO_PASSWORD` are
-optional: without them, the "Try the demo" button is hidden.
+In `.env.local`, use the API URL and the **publishable** key. Leave `NEXT_PUBLIC_SITE_URL` empty.
 
 The demo accounts are listed at the top of [supabase/seed.sql](supabase/seed.sql). They are for local
 development only: never run that file on a hosted project.
 
 For the browser tests, run `npx playwright install chromium` once. Each run creates new accounts in
 the local database.
+
+## Deployment
+
+The app is designed for Vercel and a hosted Supabase project. The step-by-step guide, in Portuguese, is
+in [docs/deploy-pt.md](docs/deploy-pt.md).
 
 ## Known limitations
 

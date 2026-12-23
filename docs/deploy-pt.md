@@ -1,0 +1,161 @@
+# Como publicar o WorkFlow Desk
+
+Guia para colocar o app no ar com os planos gratuitos do Supabase (banco e login) e da Vercel (site).
+
+Escrevi este guia sem abrir os painéis. Os itens com **(confirmar no painel)** podem ter outro nome
+ou estar em outro lugar.
+
+## Antes de começar: decida sobre o e-mail
+
+O e-mail que vem com o Supabase só envia para **membros do seu projeto**, e no máximo **2 mensagens
+por hora**
+([documentação](https://supabase.com/docs/guides/auth/auth-smtp)). Com a confirmação de e-mail
+ligada, um desconhecido não consegue terminar o cadastro. A demo não depende de e-mail e funciona
+para todos.
+
+| Opção | O que acontece |
+| --- | --- |
+| **A. Confirmação ligada, sem serviço de e-mail** (recomendada para começar) | Você testa com o e-mail da sua conta do Supabase. Os visitantes usam a demo. |
+| **B. Confirmação ligada, com serviço de e-mail próprio (SMTP)** | Qualquer pessoa se cadastra. Exige conta em um serviço como Resend ou Brevo e, em geral, um domínio seu. |
+| **C. Confirmação desligada** | Qualquer pessoa se cadastra, até com um e-mail que não é dela. |
+
+Dá para começar na A e passar para a B depois, sem mudar o código.
+
+## 1. Supabase
+
+### Criar o projeto
+
+1. Entre em <https://supabase.com/dashboard> e clique em **New project**.
+2. Escolha um nome, como `workflow-desk`, e o plano **Free**.
+3. Gere a senha do banco e guarde no seu gerenciador de senhas. O passo do terminal pede essa senha.
+4. Em **Region**, escolha **East US (North Virginia)**. O site na Vercel fica por padrão na mesma
+   região (Washington, D.C.), e app e banco próximos respondem mais rápido.
+5. Crie e espere alguns minutos.
+
+### Copiar os dois valores
+
+Em **Project Settings**, na parte de **API Keys** (confirmar no painel), copie:
+
+- a **Project URL**, como `https://abcd1234.supabase.co`;
+- a **Publishable key**, que começa com `sb_publishable_`.
+
+Não copie a *secret key*. O app não precisa dela.
+
+### Enviar as tabelas
+
+No terminal, um comando por vez:
+
+```bash
+cd ~/Projetos/workflow-desk
+```
+
+```bash
+supabase login
+```
+
+Troque `SEU-PROJETO` pelo código que aparece na Project URL (no exemplo, `abcd1234`):
+
+```bash
+supabase link --project-ref SEU-PROJETO
+```
+
+Veja o que será enviado, sem mudar nada:
+
+```bash
+supabase db push --dry-run
+```
+
+Devem aparecer os arquivos da pasta `supabase/migrations`. Se estiver certo, envie:
+
+```bash
+supabase db push
+```
+
+> **Nunca use `--include-seed` nem rode o `supabase/seed.sql` no projeto da nuvem.** Ele cria contas
+> com uma senha pública.
+
+### Conferir a limpeza da demo
+
+Uma tarefa apaga, de hora em hora, as demos com mais de 24 horas. No **SQL Editor**, rode:
+
+```sql
+select jobname, schedule, active from cron.job;
+```
+
+Deve aparecer `delete-expired-demos`, com `active` verdadeiro. Se o `db push` reclamar do `pg_cron`,
+ative a extensão em **Integrations > Cron** e rode `supabase db push` de novo.
+
+### Configurar o login
+
+No menu **Authentication**:
+
+1. **Sign In / Providers** (confirmar no painel):
+   - ligue **Allow anonymous sign-ins**, que a demo usa;
+   - em **Email**, ligue **Confirm email** (opções A e B);
+   - em **Email**, ponha **8** no tamanho mínimo da senha.
+2. **Email Templates > Confirm signup** (confirmar no painel):
+   - assunto: `Confirm your email for WorkFlow Desk`;
+   - corpo: cole o conteúdo de [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html).
+     Sem isso, o link do e-mail não abre a página certa do app.
+3. **Rate Limits**: aumente o limite de **anonymous sign-ins**, por exemplo para 100 por hora. O padrão
+   é 30 por hora para cada endereço IP. Quem chama o Supabase é o servidor do site, então os
+   visitantes tendem a dividir o mesmo limite.
+4. **URL Configuration**: fica para depois da Vercel, quando você souber o endereço do site.
+
+## 2. Vercel
+
+1. Entre em <https://vercel.com> com **Continue with GitHub**.
+2. Clique em **Add New > Project** e importe `workflow-desk`. Se ele não aparecer, dê à Vercel acesso
+   a esse repositório.
+3. Em **Environment Variables**, crie:
+
+   | Nome | Valor |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | a Project URL |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | a Publishable key |
+   | `NEXT_PUBLIC_SITE_URL` | o endereço do site, sem barra no fim. Se ainda não souber, deixe para o passo 5 |
+
+4. Clique em **Deploy** e espere terminar.
+5. Copie o endereço final, como `https://workflow-desk.vercel.app`. Se ele for diferente do que você
+   pôs em `NEXT_PUBLIC_SITE_URL`, corrija em **Settings > Environment Variables** e faça um
+   **Redeploy**. As variáveis só valem para publicações novas.
+
+### Voltar ao Supabase
+
+Em **Authentication > URL Configuration**:
+
+- **Site URL**: o endereço final, sem barra no fim. O link do e-mail de confirmação usa esse valor.
+- **Redirect URLs**: adicione `https://SEU-ENDERECO/auth/confirm` e `https://SEU-ENDERECO/login`.
+
+## 3. Conferir
+
+- [ ] A página inicial abre.
+- [ ] **Try the demo** abre o dashboard com dados.
+- [ ] Em outro navegador ou janela anônima, a demo é outra: um cliente criado em uma não aparece na
+      outra.
+- [ ] O cadastro com o e-mail da sua conta do Supabase mostra "Check your email".
+- [ ] O link do e-mail abre o dashboard.
+- [ ] Sair e entrar de novo funciona.
+- [ ] Abrir `/clients` sem login leva à tela de entrada.
+- [ ] Os cabeçalhos de segurança aparecem:
+
+```bash
+curl -sI https://SEU-ENDERECO | grep -iE "content-security|x-frame|x-content-type|referrer|permissions"
+```
+
+## Bom saber
+
+- **O projeto gratuito pode pausar.** O Supabase pausa projetos com pouca atividade em 7 dias e avisa
+  por e-mail antes. Alguns acessos por dia costumam bastar para evitar. Se pausar, abra o projeto no
+  painel e clique em **Resume project**. Só o plano pago garante que não pause
+  ([documentação](https://supabase.com/docs/guides/platform/free-project-pausing)).
+- **Uso comercial.** Confira nos termos da Vercel se o plano gratuito serve para o seu caso
+  (confirmar no site).
+- **Upwork.** A [ajuda do Upwork](https://support.upwork.com/hc/en-us/articles/360016144974) diz que
+  alguns domínios `.app` não são aceitos como link de portfólio. Isso pode incluir o endereço gratuito
+  `*.vercel.app`; não foi testado. Um domínio próprio é opcional, e a Vercel permite adicionar depois.
+  Se adicionar, atualize `NEXT_PUBLIC_SITE_URL`, a Site URL e as Redirect URLs.
+- **Abuso da demo.** Cada clique em "Try the demo" cria dados por 24 horas. Se alguém exagerar, dá para
+  desligar os logins anônimos no painel ou, mais tarde, adicionar um CAPTCHA, que exige mudar o código.
+- **Atualizações.** Cada push na `main` publica o site de novo. Mudanças no banco não vão junto: rode
+  `supabase db push` quando houver arquivo novo em `supabase/migrations`.
