@@ -44,7 +44,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
   const status = clientStatusSchema.safeParse(params.status).data;
   const hasFilters = Boolean(q || status);
 
-  const { clients, total, page } = await listClients({
+  const { rows: clients, total, page } = await listClients({
     q,
     status,
     page: parsePage(params.page),
