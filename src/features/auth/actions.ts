@@ -1,0 +1,80 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { createClient } from "@/lib/supabase/server";
+
+import { signInSchema, signUpSchema, type AuthFormState } from "./schema";
+
+export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const input = {
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  };
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values: { email: input.email } };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    // Same message for "no such user" and "wrong password": don't reveal which emails exist.
+    return { error: "Invalid email or password.", values: { email: input.email } };
+  }
+
+  redirect("/dashboard");
+}
+
+export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const input = {
+    fullName: String(formData.get("fullName") ?? ""),
+    organizationName: String(formData.get("organizationName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  };
+  // Values sent back to refill the form. Never send the password back.
+  const safeValues = {
+    fullName: input.fullName,
+    organizationName: input.organizationName,
+    email: input.email,
+  };
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values: safeValues };
+  }
+
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      // Read by the database trigger that creates the profile and organization.
+      data: {
+        full_name: parsed.data.fullName,
+        organization_name: parsed.data.organizationName,
+      },
+      emailRedirectTo: `${origin}/login`,
+    },
+  });
+
+  if (error) {
+    return { error: error.message, values: safeValues };
+  }
+
+  // With email confirmation off (local default) the user is signed in right away.
+  if (data.session) {
+    redirect("/dashboard");
+  }
+
+  return { message: "Check your email to confirm your account, then sign in." };
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

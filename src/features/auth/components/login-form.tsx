@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+import { signIn } from "../actions";
+import type { AuthFormState } from "../schema";
+import { Field } from "./field";
+
+const initialState: AuthFormState = {};
+
+export function LoginForm() {
+  const [state, formAction, pending] = useActionState(signIn, initialState);
+
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Sign in to WorkFlow Desk</CardTitle>
+        <CardDescription>Manage your clients, projects and tasks.</CardDescription>
+      </CardHeader>
+      <form action={formAction} noValidate>
+        <CardContent className="grid gap-4">
+          {state.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
+          )}
+          <Field
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            defaultValue={state.values?.email}
+            errors={state.fieldErrors?.email}
+            required
+          />
+          <Field
+            name="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            errors={state.fieldErrors?.password}
+            required
+          />
+        </CardContent>
+        <CardFooter className="mt-6 flex flex-col gap-3">
+          <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? "Signing in..." : "Sign in"}
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            No account yet?{" "}
+            <Link href="/signup" className="underline underline-offset-4">
+              Create one
+            </Link>
+          </p>
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
