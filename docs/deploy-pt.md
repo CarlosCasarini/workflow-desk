@@ -136,7 +136,7 @@ Em **Authentication > URL Configuration**:
 - [ ] Em outro navegador ou janela anônima, a demo é outra: um cliente criado em uma não aparece na
       outra.
 - [ ] O cadastro com o e-mail da sua conta do Supabase mostra "Check your email".
-- [ ] O link do e-mail abre o dashboard.
+- [ ] O link do e-mail abre uma página com o botão **Confirm my email**, e o clique abre o dashboard.
 - [ ] Sair e entrar de novo funciona.
 - [ ] Abrir `/clients` sem login leva à tela de entrada.
 - [ ] Os cabeçalhos de segurança aparecem:

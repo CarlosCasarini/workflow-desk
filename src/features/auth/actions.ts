@@ -120,6 +120,19 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   return { message: "Check your email to confirm your account, then sign in." };
 }
 
+/** Confirms the email of a new account and signs the user in. See /auth/confirm. */
+export async function confirmEmail(formData: FormData) {
+  const tokenHash = formData.get("token_hash");
+
+  if (typeof tokenHash === "string" && tokenHash && formData.get("type") === "email") {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+    if (!error) redirect("/dashboard");
+  }
+
+  redirect("/login?error=confirmation");
+}
+
 export async function signOut() {
   const supabase = await createClient();
   // Only this browser. The default would end the sessions on the user's other devices too.

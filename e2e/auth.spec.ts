@@ -31,3 +31,26 @@ for (const path of ["/dashboard", "/clients", "/projects", "/tasks", "/activity"
     await expect(page).toHaveURL("/login");
   });
 }
+
+test("a confirmation link waits for a click and reports an invalid token", async ({ page }) => {
+  await page.goto("/auth/confirm?token_hash=not-a-real-token&type=email");
+  const button = page.getByRole("button", { name: "Confirm my email" });
+  await expect(button).toBeVisible();
+  await expect(page).toHaveURL(/\/auth\/confirm/);
+  await button.click();
+  await expect(page).toHaveURL("/login?error=confirmation");
+  await expect(page.getByText("This confirmation link is invalid or has expired.")).toBeVisible();
+
+  // Any other type is refused before the button.
+  await page.goto("/auth/confirm?token_hash=not-a-real-token&type=recovery");
+  await expect(page).toHaveURL("/login?error=confirmation");
+});
+
+test("the confirmation button works before JavaScript loads", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/auth/confirm?token_hash=not-a-real-token&type=email");
+  await page.getByRole("button", { name: "Confirm my email" }).click();
+  await expect(page).toHaveURL("/login?error=confirmation");
+  await context.close();
+});
