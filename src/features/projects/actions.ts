@@ -37,7 +37,12 @@ function saveError(error: { code: string }, values: Record<string, string>): For
   return { error: "Could not save the project. Try again.", values };
 }
 
+/**
+ * `returnToClient` is bound by the page. The destination is built from the validated
+ * client id, never from a URL sent by the browser.
+ */
 export async function createProjectAction(
+  returnToClient: boolean,
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
@@ -56,7 +61,11 @@ export async function createProjectAction(
   if (error) return saveError(error, values);
 
   revalidatePath("/projects");
-  redirect("/projects?toast=created");
+  redirect(
+    returnToClient
+      ? `/clients/${parsed.data.client_id}?toast=project-created`
+      : "/projects?toast=project-created",
+  );
 }
 
 // `id` is bound by the form, so it comes from the browser: never trust it.
@@ -86,7 +95,7 @@ export async function updateProjectAction(
   if (!data) return { ...NOT_FOUND, values };
 
   revalidatePath("/projects");
-  redirect("/projects?toast=saved");
+  redirect("/projects?toast=project-saved");
 }
 
 /** The database deletes the project's tasks together with it. */
@@ -115,5 +124,5 @@ export async function deleteProjectAction(
   if (!data) return NOT_FOUND;
 
   revalidatePath("/projects");
-  redirect("/projects?toast=deleted");
+  redirect("/projects?toast=project-deleted");
 }

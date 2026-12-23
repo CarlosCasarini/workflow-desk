@@ -28,7 +28,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/proje
         </div>
       ) : (
         <ProjectForm
-          action={createProjectAction}
+          action={createProjectAction.bind(null, Boolean(preselected))}
           clients={clients}
           initialValues={preselected && { client_id: preselected.id }}
           submitLabel="Create project"

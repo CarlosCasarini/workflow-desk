@@ -34,7 +34,10 @@ export async function listClients({ q, status, page = 1 }: ClientFilters = {}) {
   });
 }
 
-/** Every client of the organization, for select fields. */
+/**
+ * Every client of the organization, for select fields. The API returns at most 1000 rows
+ * (`max_rows` in supabase/config.jsonc); beyond that, this needs a search field instead.
+ */
 export async function listClientOptions() {
   const org = await getCurrentOrg();
   const supabase = await createClient();

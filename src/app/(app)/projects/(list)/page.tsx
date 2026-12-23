@@ -7,7 +7,6 @@ import { NativeSelect } from "@/components/form/field";
 import { Pagination } from "@/components/pagination";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { UrlToast } from "@/components/url-toast";
 import { listClientOptions } from "@/features/clients/queries";
 import { ProjectTable } from "@/features/projects/components/project-table";
 import { listProjects } from "@/features/projects/queries";
@@ -22,13 +21,6 @@ import { idSchema } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Projects" };
 
-// Set by the redirects in the project actions. Only these texts can be shown.
-const TOASTS = new Map([
-  ["created", "Project created"],
-  ["saved", "Project saved"],
-  ["deleted", "Project deleted"],
-]);
-
 export default async function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   const params = await searchParams;
   const q = textParam(params.q);
@@ -36,7 +28,6 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
   const clientId = idSchema.safeParse(params.client).data;
   const status = projectStatusSchema.safeParse(params.status).data;
   const hasFilters = Boolean(q || clientId || status);
-  const toastMessage = TOASTS.get(textParam(params.toast));
 
   const [{ rows: projects, total, page }, clients] = await Promise.all([
     listProjects({ q, clientId, status, page: parsePage(params.page) }),
@@ -45,7 +36,6 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
 
   return (
     <div className="grid gap-6">
-      {toastMessage && <UrlToast message={toastMessage} />}
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Projects</h1>
         <Link href="/projects/new" className={cn(buttonVariants())}>

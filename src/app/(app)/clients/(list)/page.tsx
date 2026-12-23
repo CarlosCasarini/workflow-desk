@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import { NativeSelect } from "@/components/form/field";
 import { Pagination } from "@/components/pagination";
-import { UrlToast } from "@/components/url-toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,13 +28,6 @@ import { textParam } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Clients" };
 
-// Set by the redirects in the client actions. Only these texts can be shown.
-const TOASTS = new Map([
-  ["created", "Client created"],
-  ["saved", "Client saved"],
-  ["deleted", "Client deleted"],
-]);
-
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const params = await searchParams;
   const q = textParam(params.q);
@@ -48,11 +40,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
     status,
     page: parsePage(params.page),
   });
-  const toastMessage = typeof params.toast === "string" ? TOASTS.get(params.toast) : undefined;
 
   return (
     <div className="grid gap-6">
-      {toastMessage && <UrlToast message={toastMessage} />}
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Clients</h1>
         <Link href="/clients/new" className={cn(buttonVariants())}>

@@ -31,6 +31,28 @@ export async function listProjects({ q, clientId, status, page = 1 }: ProjectFil
 
 export type ProjectListItem = Awaited<ReturnType<typeof listProjects>>["rows"][number];
 
+/**
+ * Every project of the organization as "Project · Client", for select fields. The API returns at most 1000 rows
+ * (`max_rows` in supabase/config.jsonc); beyond that, this needs a search field instead.
+ */
+export async function listProjectOptions() {
+  const org = await getCurrentOrg();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, clients ( name )")
+    .eq("organization_id", org.id)
+    .order("name")
+    .order("id");
+
+  if (error) throw new Error("Could not load projects.", { cause: error });
+  return data.map((project) => ({
+    id: project.id,
+    label: `${project.name} · ${project.clients.name}`,
+  }));
+}
+
 /** Returns null when the project does not exist or belongs to another organization. */
 export async function getProjectById(id: string) {
   if (!idSchema.safeParse(id).success) return null;

@@ -9,7 +9,11 @@ export function formatDate(value: string) {
   return dateFormat.format(new Date(value));
 }
 
-/** Today as "YYYY-MM-DD". Date-only strings in this format compare correctly with `<`. */
+/**
+ * Today in UTC as "YYYY-MM-DD"; such strings compare correctly with `<`. Everything that
+ * decides whether something is overdue uses this, so near midnight a due date can turn
+ * overdue a few hours before or after the user's own midnight.
+ */
 export function todayUtc() {
   return new Date().toISOString().slice(0, 10);
 }
