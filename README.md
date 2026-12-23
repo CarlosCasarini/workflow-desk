@@ -152,11 +152,12 @@ the local database.
 
 ## Roadmap
 
-Not implemented yet:
+Planned features. **None of these is implemented yet:**
 
-- Hosted live demo, with a scheduled reset
-- Team invites and role management
-- Password reset and account settings
-- Comments and file attachments on tasks
-- Email notifications for deadlines
-- Reports and CSV export
+- Team invites
+- AI assistant
+- Automatic PDF reports
+- Email notifications
+- WhatsApp integration
+- Financial management
+- Subscription plans
