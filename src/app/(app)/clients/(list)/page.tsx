@@ -23,12 +23,11 @@ import {
   CLIENT_STATUS_LABELS,
   clientStatusSchema,
 } from "@/features/clients/schema";
+import { formatDate } from "@/lib/dates";
 import { parsePage } from "@/lib/pagination";
+import { textParam } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Clients" };
-
-// Fixed time zone: otherwise the date shown would depend on where the server runs.
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 // Set by the redirects in the client actions. Only these texts can be shown.
 const TOASTS = new Map([
@@ -39,7 +38,7 @@ const TOASTS = new Map([
 
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const params = await searchParams;
-  const q = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
+  const q = textParam(params.q);
   // An unknown status in the URL is ignored.
   const status = clientStatusSchema.safeParse(params.status).data;
   const hasFilters = Boolean(q || status);
@@ -128,7 +127,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                   <TableCell>
                     <ClientStatusBadge status={client.status} />
                   </TableCell>
-                  <TableCell>{dateFormat.format(new Date(client.updated_at))}</TableCell>
+                  <TableCell>{formatDate(client.updated_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

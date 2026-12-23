@@ -1,0 +1,50 @@
+import "server-only";
+
+import { getCurrentOrg } from "@/lib/auth";
+import { fetchPage } from "@/lib/pagination";
+import { containsPattern } from "@/lib/search";
+import { createClient } from "@/lib/supabase/server";
+import { idSchema } from "@/lib/validation";
+
+import type { ProjectStatus } from "./schema";
+
+type ProjectFilters = { q?: string; clientId?: string; status?: ProjectStatus; page?: number };
+
+/** One page of projects, with the client name. */
+export async function listProjects({ q, clientId, status, page = 1 }: ProjectFilters = {}) {
+  const org = await getCurrentOrg();
+  const supabase = await createClient();
+
+  return fetchPage(page, (from, to) => {
+    let query = supabase
+      .from("projects")
+      .select("id, name, status, due_date, budget, clients ( name )", { count: "exact" })
+      .eq("organization_id", org.id);
+
+    if (clientId) query = query.eq("client_id", clientId);
+    if (status) query = query.eq("status", status);
+    if (q) query = query.ilike("name", containsPattern(q));
+
+    return query.order("name").order("id").range(from, to);
+  });
+}
+
+export type ProjectListItem = Awaited<ReturnType<typeof listProjects>>["rows"][number];
+
+/** Returns null when the project does not exist or belongs to another organization. */
+export async function getProjectById(id: string) {
+  if (!idSchema.safeParse(id).success) return null;
+
+  const org = await getCurrentOrg();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, client_id, description, status, start_date, due_date, budget")
+    .eq("organization_id", org.id)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error("Could not load the project.", { cause: error });
+  return data;
+}

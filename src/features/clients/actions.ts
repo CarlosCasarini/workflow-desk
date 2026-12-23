@@ -6,10 +6,11 @@ import { z } from "zod";
 
 import { getCurrentOrg, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { idSchema, type FormState } from "@/lib/validation";
 
-import { clientIdSchema, clientSchema, type ClientFormState } from "./schema";
+import { clientSchema } from "./schema";
 
-const NOT_FOUND: ClientFormState = { error: "This client no longer exists." };
+const NOT_FOUND: FormState = { error: "This client no longer exists." };
 
 function parseClientForm(formData: FormData) {
   const text = (name: string) => String(formData.get(name) ?? "");
@@ -27,9 +28,9 @@ function parseClientForm(formData: FormData) {
 }
 
 export async function createClientAction(
-  _prev: ClientFormState,
+  _prev: FormState,
   formData: FormData,
-): Promise<ClientFormState> {
+): Promise<FormState> {
   await requireUser();
   const org = await getCurrentOrg();
 
@@ -54,14 +55,14 @@ export async function createClientAction(
 // `id` is bound by the form, so it comes from the browser: never trust it.
 export async function updateClientAction(
   id: string,
-  _prev: ClientFormState,
+  _prev: FormState,
   formData: FormData,
-): Promise<ClientFormState> {
+): Promise<FormState> {
   await requireUser();
   const org = await getCurrentOrg();
 
   const { values, parsed } = parseClientForm(formData);
-  if (!clientIdSchema.safeParse(id).success) return { ...NOT_FOUND, values };
+  if (!idSchema.safeParse(id).success) return { ...NOT_FOUND, values };
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
@@ -88,11 +89,11 @@ export async function deleteClientAction(
   id: string,
   // useActionState always passes the previous state, even though it is not needed here.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _prev: ClientFormState,
-): Promise<ClientFormState> {
+  _prev: FormState,
+): Promise<FormState> {
   await requireUser();
   const org = await getCurrentOrg();
-  if (!clientIdSchema.safeParse(id).success) return NOT_FOUND;
+  if (!idSchema.safeParse(id).success) return NOT_FOUND;
 
   const supabase = await createClient();
   const { data, error } = await supabase

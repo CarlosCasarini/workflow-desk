@@ -7,11 +7,12 @@ import { useActionState } from "react";
 import { Field, SelectField, TextareaField } from "@/components/form/field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useFocusFirstInvalid } from "@/hooks/use-focus-first-invalid";
+import type { FormState } from "@/lib/validation";
 
-import { CLIENT_STATUSES, CLIENT_STATUS_LABELS, type ClientFormState } from "../schema";
+import { CLIENT_STATUSES, CLIENT_STATUS_LABELS } from "../schema";
 
 type ClientFormProps = {
-  action: (state: ClientFormState, formData: FormData) => Promise<ClientFormState>;
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
   /** Saved values, when editing. */
   initialValues?: Record<string, string>;
   submitLabel: string;

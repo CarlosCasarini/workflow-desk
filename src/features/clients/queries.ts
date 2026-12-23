@@ -4,8 +4,9 @@ import { getCurrentOrg } from "@/lib/auth";
 import { fetchPage } from "@/lib/pagination";
 import { containsPattern, quoteOrValue } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
+import { idSchema } from "@/lib/validation";
 
-import { clientIdSchema, type ClientStatus } from "./schema";
+import type { ClientStatus } from "./schema";
 
 type ClientFilters = { q?: string; status?: ClientStatus; page?: number };
 
@@ -33,9 +34,25 @@ export async function listClients({ q, status, page = 1 }: ClientFilters = {}) {
   });
 }
 
+/** Every client of the organization, for select fields. */
+export async function listClientOptions() {
+  const org = await getCurrentOrg();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name")
+    .eq("organization_id", org.id)
+    .order("name")
+    .order("id");
+
+  if (error) throw new Error("Could not load clients.", { cause: error });
+  return data;
+}
+
 /** Returns null when the client does not exist or belongs to another organization. */
 export async function getClientById(id: string) {
-  if (!clientIdSchema.safeParse(id).success) return null;
+  if (!idSchema.safeParse(id).success) return null;
 
   const org = await getCurrentOrg();
   const supabase = await createClient();
