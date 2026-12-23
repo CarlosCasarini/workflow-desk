@@ -21,7 +21,10 @@ type TaskFilters = {
   page?: number;
 };
 
-/** One page of tasks: the earliest due date first, tasks without a date last. */
+/**
+ * One page of tasks: unfinished ones first, then by due date (tasks without a date last)
+ * and title.
+ */
 export async function listTasks({
   q,
   projectId,
@@ -53,7 +56,9 @@ export async function listTasks({
     if (q) query = query.ilike("title", containsPattern(q));
 
     return query
+      .order("is_done") // computed in the database: false sorts before true
       .order("due_date", { ascending: true, nullsFirst: false })
+      .order("title")
       .order("id")
       .range(from, to);
   });

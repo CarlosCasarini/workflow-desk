@@ -27,9 +27,9 @@ import { idSchema } from "@/lib/validation";
 export const metadata: Metadata = { title: "Tasks" };
 
 const QUICK_VIEWS = [
-  { label: "All tasks", href: "/tasks" },
-  { label: "My tasks", href: "/tasks?assignee=me" },
-  { label: "Overdue", href: "/tasks?overdue=1" },
+  { label: "All tasks", query: "" },
+  { label: "My tasks", query: "assignee=me" },
+  { label: "Overdue", query: "overdue=1" },
 ];
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
@@ -56,6 +56,10 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
     overdue: overdue ? "1" : undefined,
   };
   const hasFilters = Object.values(filters).some(Boolean);
+  // A quick view is active only when its filter is the only one applied.
+  const activeQuery = Object.entries(filters)
+    .flatMap(([key, value]) => (value ? [`${key}=${value}`] : []))
+    .join("&");
 
   const [{ rows: tasks, total, page }, projects, members] = await Promise.all([
     listTasks({
@@ -81,11 +85,17 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
       </div>
 
       <nav aria-label="Quick views" className="flex flex-wrap gap-2">
-        {QUICK_VIEWS.map(({ label, href }) => (
+        {QUICK_VIEWS.map(({ label, query }) => (
           <Link
-            key={href}
-            href={href}
-            className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+            key={label}
+            href={query ? `/tasks?${query}` : "/tasks"}
+            aria-current={query === activeQuery ? "page" : undefined}
+            className={cn(
+              buttonVariants({
+                variant: query === activeQuery ? "default" : "secondary",
+                size: "sm",
+              }),
+            )}
           >
             {label}
           </Link>

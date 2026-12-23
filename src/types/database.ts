@@ -139,9 +139,9 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assignee_id": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_date": string | null,"id": string,"organization_id": string,"priority": Database["public"]['Enums']["task_priority"],"project_id": string,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                    "assignee_id": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_date": string | null,"id": string,"organization_id": string,"priority": Database["public"]['Enums']["task_priority"],"project_id": string,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string,"is_done": boolean | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "is_done"
                   Insert: {
                     "assignee_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string | null,"id"?: string,"organization_id": string,"priority"?: Database["public"]['Enums']["task_priority"],"project_id": string,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
                   }
@@ -175,7 +175,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "is_done":
+{ Args: { "task": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: boolean
+                           }
           }
           Enums: {
             "client_status": "lead"|"active"|"inactive","org_role": "owner"|"member","project_status": "planned"|"in_progress"|"on_hold"|"completed"|"cancelled","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"done"
