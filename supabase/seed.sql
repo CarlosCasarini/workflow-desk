@@ -184,11 +184,19 @@ begin
   --    today's date and no author (nobody is signed in while the seed runs).
   --    Copy both from the row itself, so the history looks real.
   -- ---------------------------------------------------------------------------
-  update public.activity_logs
-  set actor_id   = (changes ->> 'created_by')::uuid,
-      created_at = (changes ->> 'created_at')::timestamptz
-  where organization_id in (brightside, harbor)
-    and action = 'insert';
+  update public.activity_logs log
+  set actor_id   = entity.created_by,
+      created_at = entity.created_at
+  from (
+    select id, created_by, created_at from public.clients
+    union all
+    select id, created_by, created_at from public.projects
+    union all
+    select id, created_by, created_at from public.tasks
+  ) as entity
+  where entity.id = log.entity_id
+    and log.organization_id in (brightside, harbor)
+    and log.action = 'insert';
 
   -- A few real status changes, so the history also has "update" entries.
   -- (updated_at on these tasks is the time the seed ran: a trigger sets it.)
