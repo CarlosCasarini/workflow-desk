@@ -13,7 +13,7 @@ import { listProjects } from "@/features/projects/queries";
 import {
   PROJECT_STATUSES,
   PROJECT_STATUS_LABELS,
-  projectStatusSchema,
+  projectStatusFilterSchema,
 } from "@/features/projects/schema";
 import { parsePage } from "@/lib/pagination";
 import { textParam } from "@/lib/search-params";
@@ -26,7 +26,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
   const q = textParam(params.q);
   // Unknown values in the URL are ignored.
   const clientId = idSchema.safeParse(params.client).data;
-  const status = projectStatusSchema.safeParse(params.status).data;
+  const status = projectStatusFilterSchema.safeParse(params.status).data;
   const hasFilters = Boolean(q || clientId || status);
 
   const [{ rows: projects, total, page }, clients] = await Promise.all([
@@ -78,6 +78,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
           className="w-auto"
         >
           <option value="">All statuses</option>
+          <option value="open">Open</option>
           {PROJECT_STATUSES.map((option) => (
             <option key={option} value={option}>
               {PROJECT_STATUS_LABELS[option]}

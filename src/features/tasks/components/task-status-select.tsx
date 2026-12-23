@@ -16,6 +16,8 @@ export function TaskStatusSelect({ id, title, status }: TaskStatusSelectProps) {
   const [shownStatus, setShownStatus] = useOptimistic(status);
 
   function changeStatus(next: TaskStatus) {
+    // Not `disabled` while saving: that would take the keyboard focus away.
+    if (pending) return;
     startTransition(async () => {
       setShownStatus(next);
       const { error } = await updateTaskStatusAction(id, next);
@@ -28,7 +30,7 @@ export function TaskStatusSelect({ id, title, status }: TaskStatusSelectProps) {
     <NativeSelect
       aria-label={`Status of ${title}`}
       value={shownStatus}
-      disabled={pending}
+      aria-busy={pending}
       onChange={(event) => changeStatus(event.target.value as TaskStatus)}
       className="w-auto"
     >

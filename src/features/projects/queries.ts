@@ -6,9 +6,14 @@ import { containsPattern } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validation";
 
-import type { ProjectStatus } from "./schema";
+import { CLOSED_PROJECTS_FILTER, type ProjectStatusFilter } from "./schema";
 
-type ProjectFilters = { q?: string; clientId?: string; status?: ProjectStatus; page?: number };
+type ProjectFilters = {
+  q?: string;
+  clientId?: string;
+  status?: ProjectStatusFilter;
+  page?: number;
+};
 
 /** One page of projects, with the client name. */
 export async function listProjects({ q, clientId, status, page = 1 }: ProjectFilters = {}) {
@@ -22,7 +27,8 @@ export async function listProjects({ q, clientId, status, page = 1 }: ProjectFil
       .eq("organization_id", org.id);
 
     if (clientId) query = query.eq("client_id", clientId);
-    if (status) query = query.eq("status", status);
+    if (status === "open") query = query.not("status", "in", CLOSED_PROJECTS_FILTER);
+    else if (status) query = query.eq("status", status);
     if (q) query = query.ilike("name", containsPattern(q));
 
     return query.order("name").order("id").range(from, to);

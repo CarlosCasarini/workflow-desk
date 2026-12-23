@@ -26,7 +26,6 @@ export default async function DashboardPage() {
   ]);
 
   const totalTasks = counts.taskCounts.reduce((sum, { count }) => sum + count, 0);
-  const isNew = counts.activeClients === 0 && counts.openProjects === 0 && totalTasks === 0;
 
   return (
     <div className="grid gap-6">
@@ -35,7 +34,7 @@ export default async function DashboardPage() {
         <p className="text-muted-foreground">{org.name}</p>
       </div>
 
-      {isNew && (
+      {!counts.hasClients && (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-4">
             <p>Add a client, then create projects and tasks for it. The numbers show up here.</p>
@@ -47,17 +46,17 @@ export default async function DashboardPage() {
       )}
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi label="Active clients" value={counts.activeClients} />
-        <Kpi label="Open projects" value={counts.openProjects} />
-        <Kpi label="Open tasks" value={counts.openTasks} />
-        <Kpi label="Overdue tasks" value={counts.overdueTasks} />
+        <Kpi label="Active clients" value={counts.activeClients} href="/clients?status=active" />
+        <Kpi label="Open projects" value={counts.openProjects} href="/projects?status=open" />
+        <Kpi label="Open tasks" value={counts.openTasks} href="/tasks?status=open" />
+        <Kpi label="Overdue tasks" value={counts.overdueTasks} href="/tasks?overdue=1" />
       </dl>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="grid gap-4">
           <Section title="Tasks by status">
             {totalTasks === 0 ? (
-              <p className="text-muted-foreground">No tasks yet.</p>
+              <p className="text-muted-foreground">No tasks to show.</p>
             ) : (
               <TaskStatusChart
                 data={counts.taskCounts.map(({ status, count }) => ({
@@ -72,8 +71,8 @@ export default async function DashboardPage() {
             title="My open tasks"
             note={shownOf(myTasks)}
             action={
-              <Link href="/tasks?assignee=me" className="text-sm underline underline-offset-4">
-                All my tasks
+              <Link href="/tasks?assignee=me&status=open" className="text-sm underline underline-offset-4">
+                View all
               </Link>
             }
           >
@@ -121,11 +120,16 @@ function shownOf({ items, total }: { items: unknown[]; total: number }) {
   return total > items.length ? `First ${items.length} of ${total}` : undefined;
 }
 
-function Kpi({ label, value }: { label: string; value: number }) {
+/** The whole card is the link: its ::after covers the card. */
+function Kpi({ label, value, href }: { label: string; value: number; href: string }) {
   return (
-    <Card>
+    <Card className="relative hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <CardContent className="grid gap-1">
-        <dt className="text-muted-foreground">{label}</dt>
+        <dt className="text-muted-foreground">
+          <Link href={href} className="outline-none after:absolute after:inset-0">
+            {label}
+          </Link>
+        </dt>
         <dd className="text-3xl font-semibold">{value.toLocaleString("en-US")}</dd>
       </CardContent>
     </Card>

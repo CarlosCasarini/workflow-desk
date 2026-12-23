@@ -17,7 +17,7 @@ import {
   TASK_STATUSES,
   TASK_STATUS_LABELS,
   taskPrioritySchema,
-  taskStatusSchema,
+  taskStatusFilterSchema,
 } from "@/features/tasks/schema";
 import { requireUser } from "@/lib/auth";
 import { parsePage } from "@/lib/pagination";
@@ -38,7 +38,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   const q = textParam(params.q);
   // Unknown values in the URL are ignored.
   const projectId = idSchema.safeParse(params.project).data;
-  const status = taskStatusSchema.safeParse(params.status).data;
+  const status = taskStatusFilterSchema.safeParse(params.status).data;
   const priority = taskPrioritySchema.safeParse(params.priority).data;
   const overdue = params.overdue === "1";
   const assignee =
@@ -127,6 +127,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
           className="w-auto"
         >
           <option value="">All statuses</option>
+          <option value="open">Open</option>
           {TASK_STATUSES.map((option) => (
             <option key={option} value={option}>
               {TASK_STATUS_LABELS[option]}

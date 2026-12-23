@@ -21,6 +21,12 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 
 /** Closed projects are never overdue. */
 export const CLOSED_PROJECT_STATUSES: readonly ProjectStatus[] = ["completed", "cancelled"];
+/** The same list, as the API expects it in `.not("status", "in", ...)`. */
+export const CLOSED_PROJECTS_FILTER = `(${CLOSED_PROJECT_STATUSES.join(",")})`;
+
+/** The status filter of the list also accepts "open": every status that is not closed. */
+export const projectStatusFilterSchema = z.enum(["open", ...PROJECT_STATUSES]);
+export type ProjectStatusFilter = z.infer<typeof projectStatusFilterSchema>;
 
 export const projectStatusSchema = z.enum(PROJECT_STATUSES, "Choose a valid status.");
 

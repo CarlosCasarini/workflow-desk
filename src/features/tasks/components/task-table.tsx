@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { listMembers } from "@/features/members/queries";
 
+import { isOpenTask } from "../open-tasks";
 import type { TaskListItem } from "../queries";
 import { TASK_PRIORITY_LABELS } from "../schema";
 import { TaskStatusSelect } from "./task-status-select";
@@ -75,7 +76,7 @@ export async function TaskTable({ tasks, showProject = true }: TaskTableProps) {
               <TaskStatusSelect id={task.id} title={task.title} status={task.status} />
             </TableCell>
             <TableCell>
-              <DueDate date={task.due_date} isOpen={task.status !== "done"} />
+              <DueDate date={task.due_date} isOpen={isOpenTask(task)} />
             </TableCell>
           </TableRow>
         ))}

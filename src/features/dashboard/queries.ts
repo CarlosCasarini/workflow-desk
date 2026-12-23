@@ -1,13 +1,13 @@
 import "server-only";
 
-import { CLOSED_PROJECT_STATUSES } from "@/features/projects/schema";
+import { CLOSED_PROJECTS_FILTER } from "@/features/projects/schema";
+import { onlyOpenTasks } from "@/features/tasks/open-tasks";
 import { TASK_STATUSES } from "@/features/tasks/schema";
 import { getCurrentOrg, requireUser } from "@/lib/auth";
 import { daysFromTodayUtc, todayUtc } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 const LIST_LIMIT = 8;
-const CLOSED_PROJECTS = `(${CLOSED_PROJECT_STATUSES.join(",")})`;
 
 type CountResult = { count: number | null; error: { message: string } | null };
 
@@ -21,17 +21,29 @@ export async function getDashboardCounts() {
   const org = await getCurrentOrg();
   const supabase = await createClient();
 
-  const countRows = (table: "clients" | "projects" | "tasks") =>
+  const countRows = (table: "clients" | "projects") =>
     supabase
       .from(table)
       .select("id", { count: "exact", head: true })
       .eq("organization_id", org.id);
 
-  const [activeClients, openProjects, overdueTasks, ...tasksByStatus] = await Promise.all([
+  const countTasks = () =>
+    supabase
+      .from("tasks")
+      .select("id, projects!inner ( status )", { count: "exact", head: true })
+      .eq("organization_id", org.id);
+
+  const [allClients, activeClients, openProjects, overdueTasks, ...tasksByStatus] = await Promise.all([
+    countRows("clients"),
     countRows("clients").eq("status", "active"),
-    countRows("projects").not("status", "in", CLOSED_PROJECTS),
-    countRows("tasks").lt("due_date", todayUtc()).neq("status", "done"),
-    ...TASK_STATUSES.map((status) => countRows("tasks").eq("status", status)),
+    countRows("projects").not("status", "in", CLOSED_PROJECTS_FILTER),
+    onlyOpenTasks(countTasks()).lt("due_date", todayUtc()),
+    // Unfinished tasks of closed projects are left out, so the chart adds up to "Open tasks".
+    ...TASK_STATUSES.map((status) =>
+      status === "done"
+        ? countTasks().eq("status", status)
+        : onlyOpenTasks(countTasks()).eq("status", status),
+    ),
   ]);
 
   const taskCounts = TASK_STATUSES.map((status, index) => ({
@@ -40,6 +52,7 @@ export async function getDashboardCounts() {
   }));
 
   return {
+    hasClients: countOf(allClients) > 0,
     activeClients: countOf(activeClients),
     openProjects: countOf(openProjects),
     openTasks: taskCounts
@@ -58,11 +71,12 @@ export async function listUpcomingDeadlines() {
   const to = daysFromTodayUtc(7);
 
   const [tasks, projects] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select("id, title, due_date", { count: "exact" })
-      .eq("organization_id", org.id)
-      .neq("status", "done")
+    onlyOpenTasks(
+      supabase
+        .from("tasks")
+        .select("id, title, due_date, projects!inner ( status )", { count: "exact" })
+        .eq("organization_id", org.id),
+    )
       .gte("due_date", from)
       .lte("due_date", to)
       .order("due_date")
@@ -72,7 +86,7 @@ export async function listUpcomingDeadlines() {
       .from("projects")
       .select("id, name, due_date", { count: "exact" })
       .eq("organization_id", org.id)
-      .not("status", "in", CLOSED_PROJECTS)
+      .not("status", "in", CLOSED_PROJECTS_FILTER)
       .gte("due_date", from)
       .lte("due_date", to)
       .order("due_date")
@@ -112,12 +126,13 @@ export async function listMyOpenTasks() {
   const org = await getCurrentOrg();
   const supabase = await createClient();
 
-  const { data, count, error } = await supabase
-    .from("tasks")
-    .select("id, title, due_date, projects ( name )", { count: "exact" })
-    .eq("organization_id", org.id)
-    .eq("assignee_id", user.id)
-    .neq("status", "done")
+  const { data, count, error } = await onlyOpenTasks(
+    supabase
+      .from("tasks")
+      .select("id, title, due_date, projects!inner ( name, status )", { count: "exact" })
+      .eq("organization_id", org.id)
+      .eq("assignee_id", user.id),
+  )
     .order("due_date", { ascending: true, nullsFirst: false })
     .order("id")
     .limit(LIST_LIMIT);

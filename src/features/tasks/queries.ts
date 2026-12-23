@@ -7,12 +7,13 @@ import { containsPattern } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validation";
 
-import type { TaskPriority, TaskStatus } from "./schema";
+import { onlyOpenTasks } from "./open-tasks";
+import type { TaskPriority, TaskStatusFilter } from "./schema";
 
 type TaskFilters = {
   q?: string;
   projectId?: string;
-  status?: TaskStatus;
+  status?: TaskStatusFilter;
   priority?: TaskPriority;
   /** A user id, or null for unassigned tasks. */
   assigneeId?: string | null;
@@ -36,17 +37,19 @@ export async function listTasks({
   return fetchPage(page, (from, to) => {
     let query = supabase
       .from("tasks")
-      .select("id, title, status, priority, due_date, assignee_id, projects ( id, name )", {
-        count: "exact",
-      })
+      .select(
+        "id, title, status, priority, due_date, assignee_id, projects!inner ( id, name, status )",
+        { count: "exact" },
+      )
       .eq("organization_id", org.id);
 
     if (projectId) query = query.eq("project_id", projectId);
-    if (status) query = query.eq("status", status);
+    if (status === "open") query = onlyOpenTasks(query);
+    else if (status) query = query.eq("status", status);
     if (priority) query = query.eq("priority", priority);
     if (assigneeId === null) query = query.is("assignee_id", null);
     if (assigneeId) query = query.eq("assignee_id", assigneeId);
-    if (overdue) query = query.lt("due_date", todayUtc()).neq("status", "done");
+    if (overdue) query = onlyOpenTasks(query).lt("due_date", todayUtc());
     if (q) query = query.ilike("title", containsPattern(q));
 
     return query

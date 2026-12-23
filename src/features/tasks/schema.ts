@@ -22,6 +22,10 @@ export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
 };
 
 export const taskStatusSchema = z.enum(TASK_STATUSES, "Choose a valid status.");
+/** The status filter of the list also accepts "open": see `onlyOpenTasks`. */
+export const taskStatusFilterSchema = z.enum(["open", ...TASK_STATUSES]);
+export type TaskStatusFilter = z.infer<typeof taskStatusFilterSchema>;
+
 export const taskPrioritySchema = z.enum(TASK_PRIORITIES, "Choose a valid priority.");
 
 export const taskSchema = z.object({
