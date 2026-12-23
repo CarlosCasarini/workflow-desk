@@ -23,7 +23,7 @@ test.describe("open demo", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Try the demo" }).click();
     await expect(page).toHaveURL("/dashboard");
-    await expect(page.getByRole("main").getByText("Brightside Studio")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Book product photo shoot" })).toBeVisible();
     await page.goto("/");
     await expect(page).toHaveURL("/dashboard");
   });
