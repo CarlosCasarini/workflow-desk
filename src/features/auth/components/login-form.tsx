@@ -18,9 +18,13 @@ import { useFocusFirstInvalid } from "@/hooks/use-focus-first-invalid";
 import { signIn } from "../actions";
 import type { AuthFormState } from "../schema";
 
-const initialState: AuthFormState = {};
+type LoginFormProps = {
+  /** An error to show before the form is sent. */
+  notice?: string;
+};
 
-export function LoginForm() {
+export function LoginForm({ notice }: LoginFormProps) {
+  const initialState: AuthFormState = { error: notice };
   const [state, formAction, pending] = useActionState(signIn, initialState);
   const formRef = useFocusFirstInvalid(state.fieldErrors);
 

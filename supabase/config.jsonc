@@ -284,6 +284,12 @@
       //   "sender_name": "Admin"
       // },
 
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email for WorkFlow Desk",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
