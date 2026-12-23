@@ -6,7 +6,12 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = { id: string; email: string | null };
-export type CurrentOrg = { id: string; name: string; role: "owner" | "member" };
+export type CurrentOrg = {
+  id: string;
+  name: string;
+  role: "owner" | "member";
+  isDemo: boolean;
+};
 
 /**
  * The signed-in user, verified with getClaims() (checks the token signature).
@@ -39,7 +44,7 @@ export const getCurrentOrg = cache(async (): Promise<CurrentOrg> => {
 
   const { data, error } = await supabase
     .from("organization_members")
-    .select("role, organizations ( id, name )")
+    .select("role, organizations ( id, name, is_demo )")
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
     .limit(1)
@@ -49,5 +54,10 @@ export const getCurrentOrg = cache(async (): Promise<CurrentOrg> => {
     throw new Error("No organization found for the current user.");
   }
 
-  return { id: data.organizations.id, name: data.organizations.name, role: data.role };
+  return {
+    id: data.organizations.id,
+    name: data.organizations.name,
+    role: data.role,
+    isDemo: data.organizations.is_demo,
+  };
 });

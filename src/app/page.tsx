@@ -13,7 +13,6 @@ import { redirect } from "next/navigation";
 
 import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/features/auth/components/demo-button";
-import { getDemoCredentials } from "@/features/auth/demo";
 import { getCurrentUser } from "@/lib/auth";
 
 import dashboardImage from "../../docs/screenshots/dashboard.png";
@@ -80,7 +79,6 @@ const TECH_STACK = [
 export default async function HomePage() {
   // The proxy already does this; pages check for themselves too.
   if (await getCurrentUser()) redirect("/dashboard");
-  const hasDemo = getDemoCredentials() !== null;
 
   return (
     <>
@@ -110,22 +108,18 @@ export default async function HomePage() {
             </p>
             <div className="grid gap-3">
               <div className="flex flex-wrap items-start gap-3">
-                {hasDemo && <DemoButton />}
+                <DemoButton />
                 <Link
                   href="/signup"
-                  className={cn(
-                    buttonVariants({ variant: hasDemo ? "outline" : "default", size: "lg" }),
-                  )}
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
                 >
                   Create account
                 </Link>
               </div>
-              {hasDemo && (
-                <p className="text-sm text-muted-foreground">
-                  No sign-up needed. The demo is shared and its data is fictional, so do not enter
-                  anything private.
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                No sign-up needed. You get your own workspace with sample data, deleted after 24
+                hours.
+              </p>
             </div>
           </div>
           <Image

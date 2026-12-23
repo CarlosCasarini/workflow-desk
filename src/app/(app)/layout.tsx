@@ -13,12 +13,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <TooltipProvider>
       <UrlToast />
       <SidebarProvider>
-        <AppSidebar orgName={org.name} userEmail={user.email} />
+        <AppSidebar
+          orgName={org.name}
+          accountName={org.isDemo ? "Demo visitor" : (user.email ?? "Account")}
+        />
         <SidebarInset>
           <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
             <SidebarTrigger />
             <Separator orientation="vertical" className="my-4" />
             <span className="truncate text-sm text-muted-foreground">{org.name}</span>
+            {org.isDemo && (
+              <span className="ml-auto shrink-0 text-sm text-muted-foreground">
+                Demo: deleted after 24 hours
+              </span>
+            )}
           </header>
           <div className="flex-1 p-6">{children}</div>
         </SidebarInset>

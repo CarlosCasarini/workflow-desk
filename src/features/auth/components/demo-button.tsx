@@ -4,10 +4,10 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { signInToDemo } from "../actions";
+import { startDemo } from "../actions";
 
 export function DemoButton() {
-  const [state, formAction, pending] = useActionState(signInToDemo, {});
+  const [state, formAction, pending] = useActionState(startDemo, {});
 
   return (
     <form action={formAction} className="grid gap-2">

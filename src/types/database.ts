@@ -175,7 +175,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_done":
+            "create_demo_workspace":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"is_done":
 { Args: { "task": Omit<Database["public"]['Tables']["tasks"]['Row'], Database["public"]['Tables']["tasks"]['ComputedFields']> }; Returns: boolean
                            }
           }

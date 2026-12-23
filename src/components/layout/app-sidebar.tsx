@@ -44,12 +44,11 @@ const NAV_ITEMS = [
   { title: "Activity", href: "/activity", icon: ActivityIcon },
 ];
 
-type AppSidebarProps = { orgName: string; userEmail: string | null };
+type AppSidebarProps = { orgName: string; accountName: string };
 
-export function AppSidebar({ orgName, userEmail }: AppSidebarProps) {
+export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
-  const accountName = userEmail ?? "Account";
 
   return (
     <Sidebar collapsible="icon">

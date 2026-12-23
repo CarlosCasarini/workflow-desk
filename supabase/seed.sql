@@ -4,7 +4,7 @@
 -- The passwords below are public. Never run this file on a hosted project.
 --
 -- Sign in with (password for every account: demo-password-123):
---   demo@example.com   Emma Carter   owner  of Brightside Studio  <- main demo
+--   demo@example.com   Emma Carter   owner  of Brightside Studio  <- use this one
 --   liam@example.com   Liam Brooks   member of Brightside Studio
 --   sofia@example.com  Sofia Nguyen  member of Brightside Studio
 --   other@example.com  Noah Bennett  owner  of Harbor Consulting
@@ -81,9 +81,8 @@ begin
   insert into public.organization_members (organization_id, user_id, role)
   values (brightside, liam, 'member'), (brightside, sofia, 'member');
 
-  -- Brightside Studio is the demo organization: a function in the migrations fills it.
-  update public.organizations set is_demo = true where id = brightside;
-  perform private.reset_demo();
+  -- The same data that visitors of the demo get, but here with a team.
+  perform private.fill_demo_data(brightside, emma, liam, sofia);
 
   -- ---------------------------------------------------------------------------
   -- 3. Clients of Harbor Consulting
