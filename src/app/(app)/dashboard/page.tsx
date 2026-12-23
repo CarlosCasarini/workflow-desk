@@ -11,7 +11,7 @@ export default async function DashboardPage() {
     <div className="grid gap-2">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
       <p className="text-muted-foreground">
-        You are signed in to <strong>{org.name}</strong> as {org.role}. Metrics arrive in step 8.
+        You are signed in to <strong>{org.name}</strong> as {org.role}.
       </p>
     </div>
   );

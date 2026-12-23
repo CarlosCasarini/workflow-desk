@@ -28,6 +28,22 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   redirect("/dashboard");
 }
 
+/**
+ * Our own messages instead of the provider's, which can reveal that an email is
+ * already registered. That case falls into the generic message on purpose.
+ */
+function signUpErrorMessage(code: string | undefined) {
+  switch (code) {
+    case "weak_password":
+      return "Choose a stronger password (at least 8 characters).";
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return "Too many attempts. Try again in a few minutes.";
+    default:
+      return "We couldn't create your account. Check your details and try again.";
+  }
+}
+
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const input = {
     fullName: String(formData.get("fullName") ?? ""),
@@ -62,7 +78,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   });
 
   if (error) {
-    return { error: error.message, values: safeValues };
+    return { error: signUpErrorMessage(error.code), values: safeValues };
   }
 
   // With email confirmation off (local default) the user is signed in right away.
