@@ -74,4 +74,8 @@ jobs:
           supabase status -o env
           | sed -n -e 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p' -e 's/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/p'
           > .env.local
+      # The demo account that the seed just created in this throwaway database.
+      - run: >
+          sed -n 's/.*password for every account: \([^)]*\)).*/DEMO_EMAIL=demo@example.com\nDEMO_PASSWORD=\1/p' supabase/seed.sql
+          >> .env.local
       - run: npm run test:e2e -- --trace off

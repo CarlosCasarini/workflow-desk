@@ -10,6 +10,7 @@ every change. Each organization's data is isolated in the database itself, not o
 
 ## Features
 
+- **Public home page** with an open demo that needs no account.
 - **Accounts**: sign up, sign in and sign out. Each signup creates its own organization.
 - **Clients**: create, edit, delete, search, and filter by status (lead, active, inactive).
 - **Projects**: linked to a client, with status, dates and budget.
@@ -84,12 +85,23 @@ Also:
 - Sign-in and sign-up errors do not reveal whether an email is registered.
 - The activity log leaves out the content of notes, descriptions, emails and phone numbers.
 
+### Open demo
+
+"Try the demo" signs visitors in to one shared account, on the server. The database refuses to delete
+or rename the demo organization, and to change the email or password of its accounts, even through
+direct API calls.
+
+`private.reset_demo()` puts the demo data back to its initial state. Run it as the database owner:
+`select private.reset_demo();`. It is **not scheduled yet**, so for now visitors see each other's
+changes until someone runs it. A visitor who calls the Auth API directly can also end the sessions of
+other visitors, who then need to open the demo again.
+
 ## Tests
 
 | What | How many | Command |
 | --- | --- | --- |
-| Database (pgTAP): RLS, isolation between organizations, activity log | 80 | `supabase test db` |
-| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout | 13 | `npm run test:e2e` |
+| Database (pgTAP): RLS, isolation between organizations, activity log, open demo | 108 | `supabase test db` |
+| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout, open demo | 16 | `npm run test:e2e` |
 
 CI runs both on every push to `main`, plus type checking, lint and the production build. There, the
 browser tests run against the production server and a full local Supabase.
@@ -119,7 +131,8 @@ supabase status
 npm run dev
 ```
 
-In `.env.local`, use the API URL and the **publishable** key.
+In `.env.local`, use the API URL and the **publishable** key. `DEMO_EMAIL` and `DEMO_PASSWORD` are
+optional: without them, the "Try the demo" button is hidden.
 
 The demo accounts are listed at the top of [supabase/seed.sql](supabase/seed.sql). They are for local
 development only: never run that file on a hosted project.
@@ -141,7 +154,7 @@ the local database.
 
 Not implemented yet:
 
-- Hosted live demo
+- Hosted live demo, with a scheduled reset
 - Team invites and role management
 - Password reset and account settings
 - Comments and file attachments on tasks

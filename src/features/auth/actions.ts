@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
 
+import { getDemoCredentials } from "./demo";
 import { signInSchema, signUpSchema, type AuthFormState } from "./schema";
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -24,6 +25,18 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     // Same message for "no such user" and "wrong password": don't reveal which emails exist.
     return { error: "Invalid email or password.", values: { email: input.email } };
   }
+
+  redirect("/dashboard");
+}
+
+/** Signs in with the shared demo account. Its credentials never reach the browser. */
+export async function signInToDemo(): Promise<AuthFormState> {
+  const credentials = getDemoCredentials();
+  if (!credentials) return { error: "The demo is not available right now." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(credentials);
+  if (error) return { error: "The demo is not available right now. Try again in a few minutes." };
 
   redirect("/dashboard");
 }
@@ -91,6 +104,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Only this browser. The default would also sign out everyone else using the demo account.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

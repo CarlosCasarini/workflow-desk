@@ -2,12 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Routes that anyone can open without being signed in.
-const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/auth"];
+// Public pages that make no sense for someone who is already signed in.
+const SIGNED_OUT_ONLY_PATHS = ["/", "/login", "/signup"];
 
 /**
  * Runs before every matched request (see src/proxy.ts):
  * 1. Refreshes the Supabase session cookie when it is about to expire.
- * 2. Sends signed-out visitors to /login, and signed-in users away from /login and /signup.
+ * 2. Sends signed-out visitors to /login, and signed-in users away from
+ *    the home, sign-in and sign-up pages.
  *
  * Pages and Server Actions still check the user themselves: the proxy is a convenience
  * layer, not the only security barrier (RLS in the database is the final one).
@@ -41,12 +44,12 @@ export async function updateSession(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims);
 
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const isPublic = PUBLIC_PATHS.some((p) => path === p || (p !== "/" && path.startsWith(`${p}/`)));
 
   if (!isSignedIn && !isPublic) {
     return redirectKeepingCookies(request, response, "/login");
   }
-  if (isSignedIn && (path === "/login" || path === "/signup")) {
+  if (isSignedIn && SIGNED_OUT_ONLY_PATHS.includes(path)) {
     return redirectKeepingCookies(request, response, "/dashboard");
   }
 
