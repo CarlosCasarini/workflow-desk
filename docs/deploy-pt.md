@@ -62,15 +62,17 @@ supabase link --project-ref SEU-PROJETO
 Veja o que será enviado, sem mudar nada:
 
 ```bash
-supabase db push --dry-run
+supabase db push --remote --dry-run
 ```
 
 Devem aparecer os arquivos da pasta `supabase/migrations`. Se estiver certo, envie:
 
 ```bash
-supabase db push
+supabase db push --remote
 ```
 
+> **Não esqueça o `--remote`.** Sem ele, o comando age só no banco do seu Mac.
+>
 > **Nunca use `--include-seed` nem rode o `supabase/seed.sql` no projeto da nuvem.** Ele cria contas
 > com uma senha pública.
 
@@ -82,8 +84,8 @@ Uma tarefa apaga, de hora em hora, as demos com mais de 24 horas. No **SQL Edito
 select jobname, schedule, active from cron.job;
 ```
 
-Deve aparecer `delete-expired-demos`, com `active` verdadeiro. Se o `db push` reclamar do `pg_cron`,
-ative a extensão em **Integrations > Cron** e rode `supabase db push` de novo.
+Deve aparecer `delete-expired-demos`, com `active` verdadeiro. Se o envio reclamar do `pg_cron`,
+ative a extensão em **Integrations > Cron** e rode `supabase db push --remote` de novo.
 
 ### Configurar o login
 
@@ -158,4 +160,4 @@ curl -sI https://SEU-ENDERECO | grep -iE "content-security|x-frame|x-content-typ
 - **Abuso da demo.** Cada clique em "Try the demo" cria dados por 24 horas. Se alguém exagerar, dá para
   desligar os logins anônimos no painel ou, mais tarde, adicionar um CAPTCHA, que exige mudar o código.
 - **Atualizações.** Cada push na `main` publica o site de novo. Mudanças no banco não vão junto: rode
-  `supabase db push` quando houver arquivo novo em `supabase/migrations`.
+  `supabase db push --remote` quando houver arquivo novo em `supabase/migrations`.
