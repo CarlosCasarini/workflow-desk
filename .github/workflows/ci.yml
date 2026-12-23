@@ -49,3 +49,29 @@ jobs:
       # Starts only Postgres and applies the migrations and the seed.
       - run: supabase db start
       - run: supabase test db
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Only what the app uses. The output is hidden because it lists the local keys.
+      - run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      # The URL and the publishable key of the Supabase that was just started.
+      - run: >
+          supabase status -o env
+          | sed -n -e 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p' -e 's/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/p'
+          > .env.local
+      - run: npm run test:e2e -- --trace off
