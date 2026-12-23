@@ -1,11 +1,22 @@
 import "server-only";
 
 import { getCurrentOrg } from "@/lib/auth";
+import { isPageOutOfRange, pageRange } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/types/database";
 
 import { clientIdSchema, type ClientStatus } from "./schema";
 
-type ClientFilters = { q?: string; status?: ClientStatus };
+type ClientFilters = { q?: string; status?: ClientStatus; page?: number };
+
+type ClientPage = {
+  clients: Pick<
+    Tables<"clients">,
+    "id" | "name" | "company" | "email" | "status" | "updated_at"
+  >[];
+  total: number;
+  page: number;
+};
 
 /**
  * Turns user input into a quoted "contains" pattern for PostgREST's or() filter.
@@ -19,13 +30,18 @@ function containsPattern(input: string) {
   return `"%${like.replace(/[\\"]/g, "\\$&")}%"`;
 }
 
-export async function listClients({ q, status }: ClientFilters = {}) {
+/** One page of clients. `page` in the result is the page actually returned. */
+export async function listClients({
+  q,
+  status,
+  page = 1,
+}: ClientFilters = {}): Promise<ClientPage> {
   const org = await getCurrentOrg();
   const supabase = await createClient();
 
   let query = supabase
     .from("clients")
-    .select("id, name, company, email, status, updated_at")
+    .select("id, name, company, email, status, updated_at", { count: "exact" })
     .eq("organization_id", org.id);
 
   if (status) query = query.eq("status", status);
@@ -36,9 +52,16 @@ export async function listClients({ q, status }: ClientFilters = {}) {
     );
   }
 
-  const { data, error } = await query.order("name");
+  // Names can repeat: `id` keeps the order stable between pages.
+  const { data, count, error } = await query
+    .order("name")
+    .order("id")
+    .range(...pageRange(page));
+
+  // The page no longer exists (old link, or rows were deleted): show the first one.
+  if (error && page > 1 && isPageOutOfRange(error)) return listClients({ q, status });
   if (error) throw new Error("Could not load clients.", { cause: error });
-  return data;
+  return { clients: data, total: count ?? 0, page };
 }
 
 /** Returns null when the client does not exist or belongs to another organization. */

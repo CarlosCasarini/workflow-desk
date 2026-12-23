@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useFocusFirstInvalid } from "@/hooks/use-focus-first-invalid";
 
 import { signIn } from "../actions";
 import type { AuthFormState } from "../schema";
@@ -21,6 +22,7 @@ const initialState: AuthFormState = {};
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(signIn, initialState);
+  const formRef = useFocusFirstInvalid(state.fieldErrors);
 
   return (
     <Card className="w-full max-w-sm">
@@ -28,7 +30,7 @@ export function LoginForm() {
         <CardTitle>Sign in to WorkFlow Desk</CardTitle>
         <CardDescription>Manage your clients, projects and tasks.</CardDescription>
       </CardHeader>
-      <form action={formAction} noValidate>
+      <form ref={formRef} action={formAction} noValidate>
         <CardContent className="grid gap-4">
           {state.error && (
             <p role="alert" className="text-sm text-destructive">

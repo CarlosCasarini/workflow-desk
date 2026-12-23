@@ -6,6 +6,7 @@ import { useActionState } from "react";
 
 import { Field, SelectField, TextareaField } from "@/components/form/field";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useFocusFirstInvalid } from "@/hooks/use-focus-first-invalid";
 
 import { CLIENT_STATUSES, CLIENT_STATUS_LABELS, type ClientFormState } from "../schema";
 
@@ -19,10 +20,11 @@ type ClientFormProps = {
 export function ClientForm({ action, initialValues, submitLabel }: ClientFormProps) {
   const [state, formAction, pending] = useActionState(action, { values: initialValues });
   const { values, fieldErrors, error } = state;
+  const formRef = useFocusFirstInvalid(fieldErrors);
   const status = values?.status ?? "active";
 
   return (
-    <form action={formAction} noValidate className="grid max-w-xl gap-4">
+    <form ref={formRef} action={formAction} noValidate className="grid max-w-xl gap-4">
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

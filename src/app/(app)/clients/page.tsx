@@ -4,6 +4,8 @@ import Form from "next/form";
 import Link from "next/link";
 
 import { NativeSelect } from "@/components/form/field";
+import { Pagination } from "@/components/pagination";
+import { UrlToast } from "@/components/url-toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,10 +23,19 @@ import {
   CLIENT_STATUS_LABELS,
   clientStatusSchema,
 } from "@/features/clients/schema";
+import { parsePage } from "@/lib/pagination";
 
 export const metadata: Metadata = { title: "Clients" };
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+// Fixed time zone: otherwise the date shown would depend on where the server runs.
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+// Set by the redirects in the client actions. Only these texts can be shown.
+const TOASTS = new Map([
+  ["created", "Client created"],
+  ["saved", "Client saved"],
+  ["deleted", "Client deleted"],
+]);
 
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const params = await searchParams;
@@ -33,10 +44,16 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
   const status = clientStatusSchema.safeParse(params.status).data;
   const hasFilters = Boolean(q || status);
 
-  const clients = await listClients({ q, status });
+  const { clients, total, page } = await listClients({
+    q,
+    status,
+    page: parsePage(params.page),
+  });
+  const toastMessage = typeof params.toast === "string" ? TOASTS.get(params.toast) : undefined;
 
   return (
     <div className="grid gap-6">
+      {toastMessage && <UrlToast message={toastMessage} />}
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Clients</h1>
         <Link href="/clients/new" className={cn(buttonVariants())}>
@@ -87,34 +104,37 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           {hasFilters ? "No clients match your filters." : "No clients yet."}
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Updated</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {clients.map((client) => (
-              <TableRow key={client.id}>
-                <TableCell className="font-medium">
-                  <Link href={`/clients/${client.id}`} className="underline-offset-4 hover:underline">
-                    {client.name}
-                  </Link>
-                </TableCell>
-                <TableCell>{client.company ?? "—"}</TableCell>
-                <TableCell>{client.email ?? "—"}</TableCell>
-                <TableCell>
-                  <ClientStatusBadge status={client.status} />
-                </TableCell>
-                <TableCell>{dateFormat.format(new Date(client.updated_at))}</TableCell>
+        <>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Company</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Updated</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {clients.map((client) => (
+                <TableRow key={client.id}>
+                  <TableCell className="font-medium">
+                    <Link href={`/clients/${client.id}`} className="underline-offset-4 hover:underline">
+                      {client.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{client.company ?? "—"}</TableCell>
+                  <TableCell>{client.email ?? "—"}</TableCell>
+                  <TableCell>
+                    <ClientStatusBadge status={client.status} />
+                  </TableCell>
+                  <TableCell>{dateFormat.format(new Date(client.updated_at))}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pagination page={page} total={total} pathname="/clients" params={{ q, status }} />
+        </>
       )}
     </div>
   );

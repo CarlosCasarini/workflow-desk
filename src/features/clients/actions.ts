@@ -48,7 +48,7 @@ export async function createClientAction(
   }
 
   revalidatePath("/clients");
-  redirect("/clients");
+  redirect("/clients?toast=created");
 }
 
 // `id` is bound by the form, so it comes from the browser: never trust it.
@@ -81,7 +81,7 @@ export async function updateClientAction(
   if (!data) return { ...NOT_FOUND, values };
 
   revalidatePath("/clients");
-  redirect("/clients");
+  redirect("/clients?toast=saved");
 }
 
 export async function deleteClientAction(
@@ -113,5 +113,5 @@ export async function deleteClientAction(
   if (!data) return NOT_FOUND;
 
   revalidatePath("/clients");
-  redirect("/clients");
+  redirect("/clients?toast=deleted");
 }
