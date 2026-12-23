@@ -151,8 +151,11 @@ curl -sI https://SEU-ENDERECO | grep -iE "content-security|x-frame|x-content-typ
   por e-mail antes. Alguns acessos por dia costumam bastar para evitar. Se pausar, abra o projeto no
   painel e clique em **Resume project**. Só o plano pago garante que não pause
   ([documentação](https://supabase.com/docs/guides/platform/free-project-pausing)).
-- **Uso comercial.** Confira nos termos da Vercel se o plano gratuito serve para o seu caso
-  (confirmar no site).
+- **Uso comercial.** O plano gratuito da Vercel (Hobby) não permite uso com fins de ganho financeiro.
+  Na [comunidade da Vercel](https://community.vercel.com/t/question-on-fair-use-and-hobby-plan-suitability-for-demo-commercial-websites-in-portfolio/1769),
+  uma pessoa da equipe respondeu que mostrar algo que você criou é um uso comum desse plano e que sites
+  de demonstração que não geram dinheiro em geral são aceitos. Se você **cobrar pelo app** ou usá-lo no
+  trabalho de um cliente, isso muda: passe antes para um plano pago.
 - **Upwork.** A [ajuda do Upwork](https://support.upwork.com/hc/en-us/articles/360016144974) diz que
   alguns domínios `.app` não são aceitos como link de portfólio. Isso pode incluir o endereço gratuito
   `*.vercel.app`; não foi testado. Um domínio próprio é opcional, e a Vercel permite adicionar depois.
