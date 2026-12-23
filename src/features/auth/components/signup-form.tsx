@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { Field } from "@/components/form/field";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,7 +16,6 @@ import {
 
 import { signUp } from "../actions";
 import type { AuthFormState } from "../schema";
-import { Field } from "./field";
 
 const initialState: AuthFormState = {};
 
