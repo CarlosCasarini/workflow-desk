@@ -17,6 +17,9 @@ test("the home page is public and leads to sign in and sign up", async ({ page }
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Create account" }).first()).toBeVisible();
+  // Only the name: no link or contact.
+  await expect(page.getByRole("contentinfo")).toHaveText("Built by Carlos Casarini");
+  await expect(page.getByRole("contentinfo").getByRole("link")).toHaveCount(0);
   await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/login");
 });

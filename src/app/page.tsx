@@ -169,6 +169,10 @@ export default async function HomePage() {
           <p className="text-muted-foreground">{TECH_STACK.join(" · ")}</p>
         </section>
       </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-10 text-sm text-muted-foreground">
+        Built by Carlos Casarini
+      </footer>
     </>
   );
 }

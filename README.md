@@ -167,3 +167,7 @@ Planned features. **None of these is implemented yet:**
 - WhatsApp integration
 - Financial management
 - Subscription plans
+
+---
+
+Built by Carlos Casarini
