@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 
 import { DueDate } from "@/components/due-date";
@@ -56,13 +57,16 @@ export function ProjectTable({ projects, showClient = true }: ProjectTableProps)
                 {PROJECT_STATUS_LABELS[project.status]}
               </Badge>
             </TableCell>
-            <TableCell>
+            <TableCell className={cn(!project.due_date && "max-md:hidden")}>
+              <span className="text-muted-foreground md:hidden">Due </span>
               <DueDate
                 date={project.due_date}
                 isOpen={!CLOSED_PROJECT_STATUSES.includes(project.status)}
               />
             </TableCell>
-            <TableCell className="text-right tabular-nums">
+            <TableCell
+              className={cn("text-right tabular-nums", project.budget === null && "max-md:hidden")}
+            >
               {project.budget === null ? "—" : budgetFormat.format(project.budget)}
             </TableCell>
           </TableRow>

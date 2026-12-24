@@ -6,7 +6,7 @@ every change. Each organization's data is isolated in the database itself, not o
 
 **Live demo:** [workflow-desk-nine.vercel.app](https://workflow-desk-nine.vercel.app). Click "Try the demo", no account needed.
 
-![Dashboard with totals, a chart of tasks by status, upcoming deadlines and open tasks](docs/screenshots/dashboard.png)
+![Dashboard with totals, the deadlines of the next 7 days, open tasks and tasks by status](docs/screenshots/dashboard.png)
 
 ## Features
 
@@ -43,7 +43,7 @@ every change. Each organization's data is isolated in the database itself, not o
 - [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) and React 19
 - TypeScript
 - [Supabase](https://supabase.com): Postgres 17, Auth and Row Level Security
-- Tailwind CSS 4, shadcn/ui on Base UI, Recharts
+- Tailwind CSS 4, shadcn/ui on Base UI
 - Zod for validation
 - pgTAP and Playwright for tests, GitHub Actions for CI
 

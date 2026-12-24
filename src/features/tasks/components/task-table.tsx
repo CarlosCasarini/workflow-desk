@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 
 import { DueDate } from "@/components/due-date";
@@ -75,7 +76,7 @@ export async function TaskTable({ tasks, showProject = true }: TaskTableProps) {
             <TableCell>
               <TaskStatusSelect id={task.id} title={task.title} status={task.status} />
             </TableCell>
-            <TableCell>
+            <TableCell className={cn(!task.due_date && "max-md:hidden")}>
               <DueDate date={task.due_date} isOpen={isOpenTask(task)} />
             </TableCell>
           </TableRow>

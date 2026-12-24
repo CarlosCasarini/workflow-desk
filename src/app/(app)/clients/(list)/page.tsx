@@ -55,7 +55,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
         key={`${status ?? ""}:${q}`}
         action="/clients"
         role="search"
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
       >
         <Input
           type="search"
@@ -63,13 +63,13 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           defaultValue={q}
           placeholder="Search name, company or email"
           aria-label="Search clients"
-          className="max-w-xs"
+          className="max-sm:col-span-2 sm:max-w-xs"
         />
         <NativeSelect
           name="status"
           defaultValue={status ?? ""}
           aria-label="Filter by status"
-          className="w-auto"
+          className="sm:w-auto"
         >
           <option value="">All statuses</option>
           {CLIENT_STATUSES.map((option) => (
@@ -112,12 +112,16 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
                       {client.name}
                     </Link>
                   </TableCell>
-                  <TableCell>{client.company ?? "—"}</TableCell>
-                  <TableCell>{client.email ?? "—"}</TableCell>
+                  <TableCell className={cn(!client.company && "max-md:hidden")}>
+                    {client.company ?? "—"}
+                  </TableCell>
+                  <TableCell className={cn(!client.email && "max-md:hidden")}>
+                    {client.email ?? "—"}
+                  </TableCell>
                   <TableCell>
                     <ClientStatusBadge status={client.status} />
                   </TableCell>
-                  <TableCell>{formatDate(client.updated_at)}</TableCell>
+                  <TableCell className="max-md:hidden">{formatDate(client.updated_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

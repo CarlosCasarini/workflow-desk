@@ -107,7 +107,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         key={JSON.stringify(filters)}
         action="/tasks"
         role="search"
-        className="flex flex-wrap items-center gap-2"
+        className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap"
       >
         <Input
           type="search"
@@ -115,13 +115,13 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
           defaultValue={q}
           placeholder="Search by title"
           aria-label="Search tasks"
-          className="max-w-xs"
+          className="max-sm:col-span-2 sm:max-w-xs"
         />
         <NativeSelect
           name="project"
           defaultValue={projectId ?? ""}
           aria-label="Filter by project"
-          className="w-auto max-w-48"
+          className="sm:w-auto sm:max-w-48"
         >
           <option value="">All projects</option>
           {projects.map((project) => (
@@ -134,7 +134,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
           name="status"
           defaultValue={status ?? ""}
           aria-label="Filter by status"
-          className="w-auto"
+          className="sm:w-auto"
         >
           <option value="">All statuses</option>
           <option value="open">Open</option>
@@ -148,7 +148,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
           name="priority"
           defaultValue={priority ?? ""}
           aria-label="Filter by priority"
-          className="w-auto"
+          className="sm:w-auto"
         >
           <option value="">All priorities</option>
           {TASK_PRIORITIES.map((option) => (
@@ -161,7 +161,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
           name="assignee"
           defaultValue={assignee ?? ""}
           aria-label="Filter by assignee"
-          className="w-auto max-w-48"
+          className="sm:w-auto sm:max-w-48"
         >
           <option value="">Anyone</option>
           <option value="me">Assigned to me</option>

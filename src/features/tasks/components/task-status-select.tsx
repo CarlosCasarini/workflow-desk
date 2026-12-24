@@ -32,7 +32,7 @@ export function TaskStatusSelect({ id, title, status }: TaskStatusSelectProps) {
       value={shownStatus}
       aria-busy={pending}
       onChange={(event) => changeStatus(event.target.value as TaskStatus)}
-      className="w-auto"
+      className="h-9 w-auto"
     >
       {TASK_STATUSES.map((option) => (
         <option key={option} value={option}>

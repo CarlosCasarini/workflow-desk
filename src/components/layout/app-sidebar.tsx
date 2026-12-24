@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import {
   ActivityIcon,
   ChevronsUpDownIcon,
@@ -12,6 +13,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -36,6 +38,10 @@ import {
 } from "@/components/ui/sidebar";
 import { signOut } from "@/features/auth/actions";
 
+/** The accent is white, for the current page. Pointing at anything else only tints it. */
+const TINT_ON_HOVER =
+  "not-data-active:hover:bg-white/15 not-data-active:hover:text-white not-data-active:active:bg-white/20 not-data-active:active:text-white data-open:hover:bg-white/15 data-open:hover:text-white";
+
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
   { title: "Clients", href: "/clients", icon: UsersIcon },
@@ -53,9 +59,12 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="grid px-2 py-1.5 leading-tight group-data-[collapsible=icon]:hidden">
-          <span className="truncate font-semibold">WorkFlow Desk</span>
-          <span className="truncate text-xs text-muted-foreground">{orgName}</span>
+        <div className="flex items-center gap-2.5 py-2 pl-1 group-data-[collapsible=icon]:pl-0">
+          <Logo inverted className="size-9 shrink-0 group-data-[collapsible=icon]:size-8" />
+          <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
+            <span className="truncate font-heading text-base font-bold">WorkFlow Desk</span>
+            <span className="truncate text-xs text-white/85">{orgName}</span>
+          </div>
         </div>
       </SidebarHeader>
 
@@ -63,7 +72,7 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupContent>
             <nav aria-label="Main">
-              <SidebarMenu>
+              <SidebarMenu className="gap-1">
                 {NAV_ITEMS.map(({ title, href, icon: Icon }) => {
                   // Also active on nested pages, such as /clients/123.
                   const isActive = pathname === href || pathname.startsWith(`${href}/`);
@@ -72,6 +81,7 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={title}
+                        className={cn("h-10 gap-3 px-3 data-active:font-semibold", TINT_ON_HOVER)}
                         render={
                           <Link
                             href={href}
@@ -97,10 +107,12 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<SidebarMenuButton size="lg" aria-label="Account menu" />}
+                render={
+                  <SidebarMenuButton size="lg" aria-label="Account menu" className={TINT_ON_HOVER} />
+                }
               >
                 <Avatar className="size-8">
-                  <AvatarFallback>{accountName[0].toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-[#0a2ba6] text-white">{accountName[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span className="truncate">{accountName}</span>
                 <ChevronsUpDownIcon className="ml-auto" />

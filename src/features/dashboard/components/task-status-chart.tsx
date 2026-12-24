@@ -1,68 +1,34 @@
-"use client";
+type TaskStatusChartProps = { data: { label: string; count: number; color: string }[] };
 
-import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
-
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
-
-const config = { count: { label: "Tasks", color: "var(--chart-1)" } } satisfies ChartConfig;
-
-type TaskStatusChartProps = { data: { label: string; count: number }[] };
-
-/** The same numbers are in a table for screen readers; the drawing is hidden from them. */
+/** One bar split by status. The numbers are in the list, so the bar is only a drawing. */
 export function TaskStatusChart({ data }: TaskStatusChartProps) {
   return (
-    <>
-      <div aria-hidden="true">
-        <ChartContainer config={config} className="aspect-auto h-44 w-full">
-          <BarChart
-            data={data}
-            layout="vertical"
-            margin={{ left: 0, right: 40 }}
-            accessibilityLayer={false}
-          >
-            <XAxis type="number" dataKey="count" hide />
-            <YAxis
-              type="category"
-              dataKey="label"
-              axisLine={false}
-              tickLine={false}
-              width={96}
-            />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar
-              dataKey="count"
-              fill="var(--color-count)"
-              barSize={24}
-              radius={[0, 4, 4, 0]}
-              isAnimationActive={false}
-            >
-              <LabelList dataKey="count" position="right" className="fill-foreground" />
-            </Bar>
-          </BarChart>
-        </ChartContainer>
+    <div className="grid gap-3">
+      <div aria-hidden="true" className="flex h-10 gap-0.5 overflow-hidden rounded-sm">
+        {data.map(
+          ({ label, count, color }) =>
+            count > 0 && (
+              <div key={label} title={`${label}: ${count}`} style={{ flexGrow: count, background: color }} />
+            ),
+        )}
       </div>
-      <table className="sr-only">
-        <caption>Tasks by status</caption>
-        <thead>
-          <tr>
-            <th scope="col">Status</th>
-            <th scope="col">Tasks</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map(({ label, count }) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              <td>{count}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+      <ul className="grid grid-cols-3 gap-4">
+        {data.map(({ label, count, color }) => (
+          <li key={label} className="grid gap-0.5">
+            <span className="font-heading text-2xl leading-none font-semibold">
+              {count.toLocaleString("en-US")}
+            </span>
+            <span className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-xs"
+                style={{ background: color }}
+              />
+              {label}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

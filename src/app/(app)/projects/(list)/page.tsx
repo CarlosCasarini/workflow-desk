@@ -48,7 +48,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
         key={`${clientId ?? ""}:${status ?? ""}:${q}`}
         action="/projects"
         role="search"
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
       >
         <Input
           type="search"
@@ -56,13 +56,13 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
           defaultValue={q}
           placeholder="Search by name"
           aria-label="Search projects"
-          className="max-w-xs"
+          className="max-sm:col-span-2 sm:max-w-xs"
         />
         <NativeSelect
           name="client"
           defaultValue={clientId ?? ""}
           aria-label="Filter by client"
-          className="w-auto max-w-48"
+          className="sm:w-auto sm:max-w-48"
         >
           <option value="">All clients</option>
           {clients.map((client) => (
@@ -75,7 +75,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
           name="status"
           defaultValue={status ?? ""}
           aria-label="Filter by status"
-          className="w-auto"
+          className="sm:w-auto"
         >
           <option value="">All statuses</option>
           <option value="open">Open</option>
