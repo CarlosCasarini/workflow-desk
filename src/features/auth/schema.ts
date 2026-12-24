@@ -19,6 +19,8 @@ export const signUpSchema = z.object({
 export type AuthFormState = {
   error?: string;
   message?: string;
+  /** Sign-up refused because of the address: the form offers the demo. */
+  signUpClosed?: boolean;
   fieldErrors?: Partial<Record<string, string[]>>;
   values?: Record<string, string>;
 };

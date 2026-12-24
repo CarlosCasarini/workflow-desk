@@ -17,6 +17,7 @@ import { useFocusFirstInvalid } from "@/hooks/use-focus-first-invalid";
 
 import { signUp } from "../actions";
 import type { AuthFormState } from "../schema";
+import { DemoButton } from "./demo-button";
 
 const initialState: AuthFormState = {};
 
@@ -41,9 +42,18 @@ export function SignupForm() {
         <CardTitle>Create your workspace</CardTitle>
         <CardDescription>Start organizing your clients and projects.</CardDescription>
       </CardHeader>
+      {/* Outside the form, because the demo button is a form of its own. */}
+      {state.signUpClosed && (
+        <CardContent className="grid gap-3">
+          <p role="alert" className="text-sm">
+            {state.error}
+          </p>
+          <DemoButton />
+        </CardContent>
+      )}
       <form ref={formRef} action={formAction} noValidate>
         <CardContent className="grid gap-4">
-          {state.error && (
+          {state.error && !state.signUpClosed && (
             <p role="alert" className="text-sm text-destructive">
               {state.error}
             </p>
