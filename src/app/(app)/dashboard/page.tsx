@@ -174,7 +174,7 @@ export default async function DashboardPage() {
                   <li key={row.id} className="flex items-center gap-3 py-2.5 text-sm">
                     <span
                       aria-hidden="true"
-                      className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary"
+                      className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-semibold"
                     >
                       {row.actor[0].toUpperCase()}
                     </span>

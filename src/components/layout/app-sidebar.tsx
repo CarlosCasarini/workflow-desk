@@ -38,9 +38,9 @@ import {
 } from "@/components/ui/sidebar";
 import { signOut } from "@/features/auth/actions";
 
-/** The accent is white, for the current page. Pointing at anything else only tints it. */
+/** The accent color is only for the current page. Pointing at anything else tints it. */
 const TINT_ON_HOVER =
-  "not-data-active:hover:bg-white/15 not-data-active:hover:text-white not-data-active:active:bg-white/20 not-data-active:active:text-white data-open:hover:bg-white/15 data-open:hover:text-white";
+  "not-data-active:hover:bg-sidebar-foreground/8 not-data-active:hover:text-sidebar-foreground not-data-active:active:bg-sidebar-foreground/12 not-data-active:active:text-sidebar-foreground data-open:hover:bg-sidebar-foreground/8 data-open:hover:text-sidebar-foreground";
 
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
@@ -60,10 +60,10 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2.5 py-2 pl-1 group-data-[collapsible=icon]:pl-0">
-          <Logo inverted className="size-9 shrink-0 group-data-[collapsible=icon]:size-8" />
+          <Logo className="size-9 shrink-0 group-data-[collapsible=icon]:size-8" />
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
             <span className="truncate font-heading text-base font-bold">WorkFlow Desk</span>
-            <span className="truncate text-xs text-white/85">{orgName}</span>
+            <span className="truncate text-xs text-sidebar-foreground/75">{orgName}</span>
           </div>
         </div>
       </SidebarHeader>
@@ -112,7 +112,7 @@ export function AppSidebar({ orgName, accountName }: AppSidebarProps) {
                 }
               >
                 <Avatar className="size-8">
-                  <AvatarFallback className="bg-[#0a2ba6] text-white">{accountName[0].toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-highlight text-highlight-foreground">{accountName[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span className="truncate">{accountName}</span>
                 <ChevronsUpDownIcon className="ml-auto" />

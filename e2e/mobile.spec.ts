@@ -25,9 +25,10 @@ test("on a phone, the lists fit the screen without scrolling sideways", async ({
 
   for (const path of ["/clients", "/projects", "/tasks"]) {
     await page.goto(path);
-    const table = page.locator("[data-slot=table-container]");
+    // Only the visible one: while the page streams in, there is also a hidden copy.
+    const table = page.locator("[data-slot=table-container]").filter({ visible: true });
     await expect(table).toBeVisible();
     expect(await table.evaluate((el) => el.scrollWidth - el.clientWidth), path).toBe(0);
   }
-  await expect(page.getByLabel("Status of Take photos")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("combobox", { name: "Status of Take photos" })).toBeInViewport({ ratio: 1 });
 });

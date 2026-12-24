@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -47,6 +51,12 @@
 }
 
 :root {
+  /* The second color: today, the current page and other highlights. Never for errors. */
+  --highlight: #ffcb3d;
+  --highlight-foreground: #0b1020;
+  /* Large areas: the top of the home page and the sign-in pages. */
+  --hero: #ffcb3d;
+  --hero-foreground: #0b1020;
   --background: oklch(1 0 0);
   --foreground: #0b1020;
   --card: oklch(1 0 0);
@@ -55,28 +65,28 @@
   --popover-foreground: #0b1020;
   --primary: #1240e0;
   --primary-foreground: #ffffff;
-  --secondary: #eef2ff;
+  --secondary: #f3f3f1;
   --secondary-foreground: #0b1020;
-  --muted: #eef2ff;
-  --muted-foreground: #4a5472;
-  --accent: #eef2ff;
+  --muted: #f5f5f3;
+  --muted-foreground: #575a63;
+  --accent: #f3f3f1;
   --accent-foreground: #0b1020;
   --destructive: #c02408;
-  --border: #d3d9ea;
-  --input: #b4bdd6;
+  --border: #e0e0dc;
+  --input: #bdbeb9;
   --ring: #1240e0;
-  --chart-1: #a9bcfb;
+  --chart-1: var(--highlight);
   --chart-2: #1240e0;
   --chart-3: #0b1020;
   --radius: 0.75rem;
-  --sidebar: #1240e0;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #1240e0;
-  --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #1240e0;
-  --sidebar-border: #3a60ea;
-  --sidebar-ring: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b1020;
+  --sidebar-primary: #1240e0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--highlight);
+  --sidebar-accent-foreground: var(--highlight-foreground);
+  --sidebar-border: #e0e0dc;
+  --sidebar-ring: #1240e0;
 }
 
 .dark {

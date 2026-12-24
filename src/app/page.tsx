@@ -76,8 +76,8 @@ const TECH_STACK = [
   "pgTAP",
 ];
 
-const linkOnBlue =
-  "inline-flex h-10 items-center rounded-lg font-medium outline-none hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white/60";
+const heroLink =
+  "inline-flex h-10 items-center rounded-lg font-medium outline-none hover:bg-hero-foreground/10 focus-visible:ring-3 focus-visible:ring-ring";
 
 export default async function HomePage() {
   // The proxy already does this; pages check for themselves too.
@@ -85,17 +85,17 @@ export default async function HomePage() {
 
   return (
     <>
-      <div className="overflow-hidden bg-primary text-primary-foreground">
+      <div className="overflow-hidden bg-hero text-hero-foreground">
         <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5">
           <span className="flex items-center gap-3 font-heading text-xl font-bold">
-            <Logo inverted className="size-9" />
+            <Logo className="size-9" />
             WorkFlow Desk
           </span>
           <nav aria-label="Account" className="flex gap-2">
-            <Link href="/login" className={cn(linkOnBlue, "px-3")}>
+            <Link href="/login" className={cn(heroLink, "px-3")}>
               Sign in
             </Link>
-            <Link href="/signup" className={cn(linkOnBlue, "border border-white px-4 max-sm:hidden")}>
+            <Link href="/signup" className={cn(heroLink, "border border-current px-4 max-sm:hidden")}>
               Create account
             </Link>
           </nav>
@@ -112,7 +112,7 @@ export default async function HomePage() {
                 open, what is late and what is due next.
               </p>
               <div className="flex flex-wrap items-center gap-4">
-                <DemoButton onColor />
+                <DemoButton large />
                 <p className="max-w-60 text-sm">
                   No sign-up needed. You get your own workspace with sample data, deleted after 24
                   hours.
@@ -120,7 +120,7 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-          <div className="h-56 overflow-hidden rounded-t-xl ring-6 ring-white/25 sm:h-96 lg:h-[36rem]">
+          <div className="h-56 overflow-hidden rounded-t-xl ring-6 ring-hero-foreground/10 sm:h-96 lg:h-[36rem]">
             <Image
               src={dashboardImage}
               alt="The dashboard, with totals, the deadlines of the next 7 days, open tasks and tasks by status"

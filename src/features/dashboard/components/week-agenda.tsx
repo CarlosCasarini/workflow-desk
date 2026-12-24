@@ -25,7 +25,7 @@ export function WeekAgenda({ items }: { items: Deadline[] }) {
           key={date}
           className={cn(
             "flex min-w-0 gap-3 rounded-lg p-2.5 lg:min-h-44 lg:flex-col",
-            isToday ? "bg-primary text-primary-foreground" : "bg-muted",
+            isToday ? "bg-highlight text-highlight-foreground" : "bg-muted",
             items.length === 0 && "max-lg:hidden",
           )}
         >
