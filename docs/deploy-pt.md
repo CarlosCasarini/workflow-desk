@@ -28,9 +28,18 @@ Dá para começar na A e passar para a B depois, sem mudar o código.
 1. Entre em <https://supabase.com/dashboard> e clique em **New project**.
 2. Escolha um nome, como `workflow-desk`, e o plano **Free**.
 3. Gere a senha do banco e guarde no seu gerenciador de senhas. O passo do terminal pede essa senha.
-4. Em **Region**, escolha **East US (North Virginia)**. O site na Vercel fica por padrão na mesma
-   região (Washington, D.C.), e app e banco próximos respondem mais rápido.
-5. Crie e espere alguns minutos.
+4. Em **Region**, escolha **East US (North Virginia)**. Se a tela só mostrar regiões gerais, escolha
+   **Americas**. O site na Vercel fica por padrão em Washington, D.C., e app e banco próximos respondem
+   mais rápido.
+5. Confira as opções de segurança, se aparecerem:
+
+   | Opção | O que marcar |
+   | --- | --- |
+   | **Enable Data API** | **Ligada.** O app lê e grava os dados por ela. |
+   | **Grant API access to new tables automatically** | Tanto faz. As migrações dão só as permissões que o app usa. |
+   | **Enable RLS on new tables automatically** | Tanto faz. As migrações ligam a proteção em cada tabela. |
+
+6. Crie e espere alguns minutos.
 
 ### Copiar os dois valores
 
