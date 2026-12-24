@@ -26,6 +26,10 @@ select plan(68);
 -- -----------------------------------------------------------------------------
 -- Setup (as admin)
 -- -----------------------------------------------------------------------------
+-- The app grants less than this (see 005_api_grants). Here the grants are wide on purpose, only
+-- inside this transaction, so that RLS alone has to stop everything below.
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
 \set ana  '7e570000-0000-4000-8000-00000000000a'
 \set bia  '7e570000-0000-4000-8000-00000000000b'
 \set caio '7e570000-0000-4000-8000-00000000000c'

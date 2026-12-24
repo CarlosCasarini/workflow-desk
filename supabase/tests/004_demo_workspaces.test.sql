@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(40);
 
 \set val '7e570000-0000-4000-8000-0000000000d1'
 \set wes '7e570000-0000-4000-8000-0000000000d2'
@@ -78,8 +78,13 @@ select throws_ok(format('insert into public.clients (organization_id, name) valu
 -- -----------------------------------------------------------------------------
 -- 4. Guards
 -- -----------------------------------------------------------------------------
-select throws_ok('delete from public.organizations', '42501', 'The demo organization cannot be deleted.',
+select throws_ok('delete from public.organizations', '42501', 'permission denied for table organizations',
   'a visitor cannot delete the organization');
+reset role;
+grant delete on public.organizations to authenticated; -- undone by the rollback
+set local role authenticated;
+select throws_ok('delete from public.organizations', '42501', 'The demo organization cannot be deleted.',
+  'not even if deleting organizations is allowed one day');
 select throws_ok($$ update public.organizations set name = 'x' $$, '42501',
   'The demo organization cannot be renamed.', 'nor rename it');
 select throws_ok('update public.organizations set is_demo = false', '42501', null, 'nor unmark it');
