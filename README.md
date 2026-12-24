@@ -4,7 +4,7 @@ WorkFlow Desk is a web app for small service companies to keep clients, projects
 place. A dashboard shows what is open, what is late and what is due next, and an activity log records
 every change. Each organization's data is isolated in the database itself, not only in the app code.
 
-**Live demo:** coming soon.
+**Live demo:** [workflow-desk-nine.vercel.app](https://workflow-desk-nine.vercel.app). Click "Try the demo", no account needed.
 
 ![Dashboard with totals, a chart of tasks by status, upcoming deadlines and open tasks](docs/screenshots/dashboard.png)
 
