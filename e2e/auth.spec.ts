@@ -54,3 +54,16 @@ test("the confirmation button works before JavaScript loads", async ({ browser }
   await expect(page).toHaveURL("/login?error=confirmation");
   await context.close();
 });
+
+test("the sign-in page handles the links of the default confirmation email", async ({ page }) => {
+  // A code from another browser cannot sign in, so the page asks for the password.
+  await page.goto("/login?code=00000000-0000-4000-8000-000000000000");
+  await expect(page).toHaveURL("/login?notice=confirmed");
+  await expect(page.getByRole("status")).toContainText("Sign in to continue.");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+
+  // An expired link. The text in the address is never shown.
+  await page.goto("/login?error=access_denied&error_code=otp_expired&error_description=Injected");
+  await expect(page.getByText("This confirmation link is invalid or has expired.")).toBeVisible();
+  await expect(page.getByText("Injected")).toHaveCount(0);
+});

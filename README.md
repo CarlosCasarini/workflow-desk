@@ -103,7 +103,7 @@ limits anonymous sign-ins per IP address; there is no CAPTCHA.
 | What | How many | Command |
 | --- | --- | --- |
 | Database (pgTAP): RLS, isolation between organizations, activity log, demo workspaces, API permissions | 129 | `supabase test db` |
-| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout, demo workspaces, security headers | 18 | `npm run test:e2e` |
+| Browser (Playwright): sign-up and sign-in, clients, the client → project → task flow, isolation, phone layout, demo workspaces, security headers | 19 | `npm run test:e2e` |
 
 CI runs both on every push to `main`, plus type checking, lint and the production build. There, the
 browser tests run against the production server and a full local Supabase.

@@ -19,7 +19,8 @@ para todos.
 | **B. Confirmação ligada, com serviço de e-mail próprio (SMTP)** | Qualquer pessoa se cadastra. Exige conta em um serviço como Resend ou Brevo e, em geral, um domínio seu. |
 | **C. Confirmação desligada** | Qualquer pessoa se cadastra, até com um e-mail que não é dela. |
 
-Dá para começar na A e passar para a B depois, sem mudar o código.
+Dá para começar na A e passar para a B depois, sem mudar o código. O passo a passo da B está em
+[Para depois: e-mail de confirmação](#para-depois-e-mail-de-confirmação).
 
 ## 1. Supabase
 
@@ -104,10 +105,9 @@ No menu **Authentication**:
    - ligue **Allow anonymous sign-ins**, que a demo usa;
    - em **Email**, ligue **Confirm email** (opções A e B);
    - em **Email**, ponha **8** no tamanho mínimo da senha.
-2. **Email Templates > Confirm signup** (confirmar no painel):
-   - assunto: `Confirm your email for WorkFlow Desk`;
-   - corpo: cole o conteúdo de [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html).
-     Sem isso, o link do e-mail não abre a página certa do app.
+2. **Emails**: **pule este passo por enquanto.** No plano gratuito, o painel não deixa editar o modelo
+   do e-mail sem um serviço de envio ("Set up custom SMTP to edit templates"). O modelo padrão funciona
+   com o app. Veja [Para depois: e-mail de confirmação](#para-depois-e-mail-de-confirmação).
 3. **Rate Limits**: aumente o limite de **anonymous sign-ins**, por exemplo para 100 por hora. O padrão
    é 30 por hora para cada endereço IP. Quem chama o Supabase é o servidor do site, então os
    visitantes tendem a dividir o mesmo limite.
@@ -136,7 +136,8 @@ No menu **Authentication**:
 Em **Authentication > URL Configuration**:
 
 - **Site URL**: o endereço final, sem barra no fim. O link do e-mail de confirmação usa esse valor.
-- **Redirect URLs**: adicione `https://SEU-ENDERECO/auth/confirm` e `https://SEU-ENDERECO/login`.
+- **Redirect URLs**: adicione `https://SEU-ENDERECO/login` e `https://SEU-ENDERECO/auth/confirm`. Sem o
+  primeiro, o link do e-mail padrão não volta para a tela certa.
 
 ## 3. Conferir
 
@@ -145,7 +146,8 @@ Em **Authentication > URL Configuration**:
 - [ ] Em outro navegador ou janela anônima, a demo é outra: um cliente criado em uma não aparece na
       outra.
 - [ ] O cadastro com o e-mail da sua conta do Supabase mostra "Check your email".
-- [ ] O link do e-mail abre uma página com o botão **Confirm my email**, e o clique abre o dashboard.
+- [ ] O link do e-mail confirma a conta e abre o dashboard. Se você abrir o link em outro navegador, ele
+      mostra a tela de entrada: entre com o e-mail e a senha.
 - [ ] Sair e entrar de novo funciona.
 - [ ] Abrir `/clients` sem login leva à tela de entrada.
 - [ ] Os cabeçalhos de segurança aparecem:
@@ -153,6 +155,34 @@ Em **Authentication > URL Configuration**:
 ```bash
 curl -sI https://SEU-ENDERECO | grep -iE "content-security|x-frame|x-content-type|referrer|permissions"
 ```
+
+## Para depois: e-mail de confirmação
+
+**Você não precisa fazer nada disto agora.** O app e a demo funcionam sem este passo.
+
+**O que é.** Quando alguém cria uma conta, recebe um e-mail com um link. Clicar nele prova que o endereço
+é mesmo da pessoa.
+
+**Por que pulamos.** O e-mail gratuito do Supabase só chega a quem é membro do seu projeto (hoje, você), no
+máximo 2 por hora. E o painel só deixa mudar o texto do e-mail depois que você liga um serviço de envio.
+
+**Quando você vai precisar.** Só se quiser que qualquer pessoa crie conta no site. Quem clica em
+"Try the demo" não recebe e-mail nenhum.
+
+**O que fazer nesse dia:**
+
+1. Crie uma conta gratuita no [Resend](https://resend.com) ou no [Brevo](https://www.brevo.com). São
+   serviços que enviam e-mails por você. Em geral eles pedem um domínio seu (confirmar no site).
+2. No serviço, procure os dados de **SMTP**: servidor, porta, usuário e senha. São o "endereço" e a
+   "chave" que o Supabase usa para enviar por ele.
+3. No Supabase, abra **Authentication > Emails > SMTP Settings** (confirmar no painel), ligue o SMTP
+   próprio e cole esses dados.
+4. Na mesma área, abra o modelo **Confirm signup**. No assunto, ponha
+   `Confirm your email for WorkFlow Desk`. No corpo, apague o que estiver lá e cole todo o conteúdo do
+   arquivo [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html).
+5. Em **Authentication > Rate Limits**, confira quantos e-mails por hora podem sair.
+6. Teste: crie uma conta com um e-mail que não seja o do Supabase. O link deve abrir uma página com o
+   botão **Confirm my email**, e o clique abre o dashboard.
 
 ## Bom saber
 

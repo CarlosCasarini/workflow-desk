@@ -20,11 +20,13 @@ import type { AuthFormState } from "../schema";
 
 type LoginFormProps = {
   /** An error to show before the form is sent. */
+  initialError?: string;
+  /** Neutral information, hidden once the form shows an error. */
   notice?: string;
 };
 
-export function LoginForm({ notice }: LoginFormProps) {
-  const initialState: AuthFormState = { error: notice };
+export function LoginForm({ initialError, notice }: LoginFormProps) {
+  const initialState: AuthFormState = { error: initialError };
   const [state, formAction, pending] = useActionState(signIn, initialState);
   const formRef = useFocusFirstInvalid(state.fieldErrors);
 
@@ -36,6 +38,11 @@ export function LoginForm({ notice }: LoginFormProps) {
       </CardHeader>
       <form ref={formRef} action={formAction} noValidate>
         <CardContent className="grid gap-4">
+          {notice && !state.error && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {notice}
+            </p>
+          )}
           {state.error && (
             <p role="alert" className="text-sm text-destructive">
               {state.error}
